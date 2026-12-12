@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四連桿設計台 · Four-Bar Studio</title>
+<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計，下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root {
+  --paper: #f3f1ec; --ink: #2b2a27; --ink-2: #5f5b54; --ink-3: #8b877e; --rule: #d9d5cc;
+  --mat: #faf9f5; --grid: #e4e0d6; --grid-b: #c9c4b7; --crank: #c8452e; --coupler: #d9a21b; --rocker: #3a95bd; --ok: #2f7d4f; --warn: #a35f00; --bad: #b3261e;
+  --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2e2d29;
+  --mat: #1a1a17; --grid: #262522; --grid-b: #3d3b35; --crank: #ff6b4f; --coupler: #f2c94c; --rocker: #55c3e6; --ok: #6cc58f; --warn: #f0b35a; --bad: #ff7a6e; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper: #141412; --ink: #e8e5de; --ink-2: #b3aea4; --ink-3: #8e8a82; --rule: #2e2d29;
+  --mat: #1a1a17; --grid: #262522; --grid-b: #3d3b35; --crank: #ff6b4f; --coupler: #f2c94c; --rocker: #55c3e6; --ok: #6cc58f; --warn: #f0b35a; --bad: #ff7a6e; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.7 var(--sans); padding: 0 16px 56px; overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 3px; }
+
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; gap: 12px; padding-block: 14px; font: 400 12px var(--mono); letter-spacing: .08em; color: var(--ink-2); }
+.top a { color: inherit; text-decoration: none; min-height: 24px; }
+.top a:hover { color: var(--ink); }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); align-items: end; padding-block: clamp(28px, 5vw, 56px) clamp(18px, 3vw, 28px); }
+h1 { margin: 0; font: 300 clamp(34px, 5vw, 52px)/1.1 var(--serif); letter-spacing: .1em; }
+.en-title { margin: 10px 0 0; font: 300 clamp(18px, 2vw, 22px)/1.3 var(--serif); color: var(--ink-2); }
+.lede { margin: 0; font-size: 15px; color: var(--ink-2); }
+.lede span { display: block; color: var(--ink-3); font-size: 14px; margin-top: 4px; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+.stagebox { position: sticky; top: 12px; }
+#stage { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--mat); border: 1px solid var(--rule); touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage .h { cursor: grab; }
+#stage .h:active { cursor: grabbing; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.bar .grow { flex: 1 1 160px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.bar .grow input { flex: 1; }
+.btn { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: var(--rule); }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.btn.dark:hover { opacity: .88; }
+.btn small { font-size: 12px; color: inherit; opacity: .75; }
+.hint { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+
+.panel { display: grid; gap: 18px; }
+.card { border: 1px solid var(--rule); background: var(--mat); padding: 16px; }
+.card h2 { margin: 0 0 10px; font: 500 15px/1.4 var(--sans); }
+.card h2 span { font-weight: 400; color: var(--ink-3); font-size: 13px; margin-left: 6px; }
+
+.status { border-left: 6px solid var(--ok); }
+.status[data-k="crit"] { border-left-color: var(--warn); }
+.status[data-k="jam"] { border-left-color: var(--rocker); }
+.status[data-k="none"] { border-left-color: var(--bad); }
+.status .word { font: 500 24px/1.25 var(--serif); margin: 0; }
+.status .word small { display: block; font: 400 14px var(--sans); color: var(--ink-2); margin-top: 2px; }
+.status p { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 12px; }
+.facts div { background: var(--mat); padding: 8px 10px; }
+.facts b { display: block; font: 500 18px/1.3 var(--mono); }
+.facts span { font-size: 12px; color: var(--ink-3); }
+
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { min-height: 40px; padding: 6px 10px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; font-size: 14px; }
+.presets button:hover { border-color: var(--ink-3); }
+.presets button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 5.4em; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--rule); }
+.row:first-of-type { border-top: 0; }
+.row label { font-size: 14px; line-height: 1.3; }
+.row label i { font-style: normal; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 1px; }
+.row label small { display: block; font-size: 12px; color: var(--ink-3); }
+.row input[type=number] { width: 100%; min-height: 40px; font: 400 16px var(--mono); padding: 4px 6px; border: 1px solid var(--rule); background: var(--paper); text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
+.unit { font-size: 12px; color: var(--ink-3); }
+
+.opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; font-size: 14px; }
+.opts label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.opts input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink); }
+.opts select { min-height: 36px; border: 1px solid var(--rule); background: var(--paper); padding: 2px 6px; font-size: 15px; }
+
+.exports { display: grid; gap: 8px; }
+.lock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.lock label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.lock input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ink); }
+.lock input[type=number] { width: 4.6em; min-height: 40px; font: 400 16px var(--mono); padding: 4px 6px; border: 1px solid var(--rule); background: var(--paper); text-align: right; }
+.lock .unit { flex-basis: 100%; }
+.kline { margin: 6px 0 8px; font: 400 13px/1.6 var(--mono); color: var(--ink-2); white-space: pre-line; }
+.warns { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.warns li { font-size: 13px; padding: 6px 10px; border: 2px solid var(--bad); color: var(--ink); background: var(--paper); }
+.warns li::before { content: "▲ "; color: var(--bad); }
+.exports .btn { justify-content: space-between; width: 100%; }
+.imp { display: flex; flex-wrap: wrap; gap: 8px; }
+.imp .btn { flex: 1 1 200px; justify-content: space-between; }
+.card.drop { outline: 2px dashed var(--ink-2); outline-offset: -6px; }
+.card details { margin-top: 10px; font-size: 14px; }
+.card summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; color: var(--ink-2); }
+.card textarea { width: 100%; font: 400 14px/1.5 var(--mono); padding: 8px; border: 1px solid var(--rule); background: var(--paper); margin: 6px 0; }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+.pick label { display: grid; gap: 4px; }
+.pick select { min-height: 40px; border: 1px solid var(--rule); background: var(--paper); padding: 2px 6px; font-size: 15px; color: var(--ink); }
+.impout { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.impout:empty { display: none; }
+.impout b { color: var(--ink); font-weight: 500; }
+.impout ul { margin: 6px 0 0; padding-left: 1.2em; }
+.impout .bad { color: var(--bad); }
+.saymsg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+
+.text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); padding-block: clamp(24px, 4vw, 44px); border-top: 1px solid var(--rule); margin-top: clamp(28px, 5vw, 56px); }
+.text + .text { margin-top: 0; }
+.text h2 { margin: 0 0 10px; font: 500 18px/1.4 var(--serif); }
+.text p, .text li { font-size: 15px; }
+.text p { margin: 0 0 .8em; }
+.text ol, .text ul { margin: 0; padding-left: 1.3em; }
+.text li { margin-bottom: .4em; }
+.text .en { color: var(--ink-2); }
+.states { display: grid; gap: 8px; }
+.states div { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.states i { display: block; }
+.states b { font-weight: 500; }
+
+@media (max-width: 860px) {
+  .head, .work, .text { grid-template-columns: minmax(0, 1fr); }
+  .stagebox { position: static; }
+  #stage { aspect-ratio: 1 / 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="/">← tosaint</a><a href="/portfolio/projects/linkage/">連桿機構系列 · Linkages</a></div></header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <h1>四連桿設計台</h1>
+      <p class="en-title">Four-Bar Studio</p>
+    </div>
+    <p class="lede">拖曳樞紐點、輸入桿長，按播放看 J5 畫出的軌跡。確定轉得動以後，下載 1:1 的零件去剪。
+      <span>Drag the pivots or type the bar lengths, then press play and watch the coupler point draw its path. When it turns, download the 1:1 parts and cut them out.</span></p>
+  </section>
+
+  <section class="work">
+    <div class="stagebox">
+      <svg id="stage" viewBox="-3 -9 16 12" role="img" aria-label="四連桿機構圖，可拖曳樞紐點 · Four-bar linkage drawing with draggable pivots"></svg>
+      <div class="bar">
+        <button class="btn dark" id="play" type="button">▶ 播放 <small>Play</small></button>
+        <button class="btn" id="dir" type="button">↻ 順時針 <small>CW</small></button>
+        <button class="btn" id="flip" type="button">換組法 <small>Flip</small></button>
+        <button class="btn" id="fit" type="button">置中 <small>Fit</small></button>
+        <label class="grow">轉速
+          <input type="range" id="rpm" min="4" max="40" step="1" value="12" aria-label="轉速 rpm">
+          <span id="rpmv" class="unit">12 rpm</span></label>
+      </div>
+      <div class="bar">
+        <label class="grow">曲柄角度 · Crank angle
+          <input type="range" id="ang" min="0" max="360" step="1" value="0" aria-label="曲柄角度">
+          <span id="angv" class="unit">0°</span></label>
+      </div>
+      <p class="hint">可以拖的點：固定軸 J1、J2，曲柄端 J3，搖桿端 J4，畫軌跡的 J5。格線一格 1 cm。 · Drag J1–J5. One grid square is 1 cm.</p>
+    </div>
+
+    <div class="panel">
+      <div class="card status" id="status" data-k="turn" aria-live="polite">
+        <p class="word" id="sword">轉得動<small>It turns a full circle</small></p>
+        <p id="stext"></p>
+        <div class="facts">
+          <div><b id="f-type">—</b><span>類型 · Type</span></div>
+          <div><b id="f-sum">—</b><span>最短+最長 vs 其他兩根</span></div>
+          <div><b id="f-mu">—</b><span>最小傳力角 · Min transmission</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>範例<span>Presets</span></h2>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="card" id="impcard">
+        <h2>匯入 MotionGen<span>Import a design</span></h2>
+        <div class="imp">
+          <button class="btn" id="imp-btn" type="button">選擇檔案 <small>.motiongen · PDF</small></button>
+          <input type="file" id="imp-file" accept=".motiongen,.json,.pdf,.svg,.txt,application/pdf" multiple hidden>
+        </div>
+        <p class="hint">也可以把檔案拖進這一格。.motiongen 存檔最完整：有關節、固定桿和零件外型。PDF 有關節和桿長，零件畫成標準長條。SVG 沒有孔位，不能單獨用。 · Drop files here too.</p>
+        <details><summary>或貼上 PDF 裡的關節表 · Paste the tables</summary>
+          <textarea id="imp-text" rows="5" placeholder="Joint Information … J1 3.500 0.000 …"></textarea>
+          <button class="btn" id="imp-go" type="button">讀取 <small>Read</small></button>
+        </details>
+        <div class="pick" id="imp-pick" hidden>
+          <label>固定桿 Ground link<select id="imp-g"></select></label>
+          <label>曲柄軸（馬達）Crank pivot<select id="imp-o2"></select></label>
+        </div>
+        <div class="impout" id="imp-out" role="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>桿長<span>Bar lengths (cm)</span></h2>
+        <div id="rows"></div>
+      </div>
+
+      <div class="card">
+        <h2>顯示與零件<span>View and parts</span></h2>
+        <div class="opts">
+          <label><input type="checkbox" id="o-trace" checked> 軌跡 Path</label>
+          <label><input type="checkbox" id="o-ghost" checked> 拉直位置 Straight</label>
+          <label><input type="checkbox" id="o-disc"> 曲柄做成圓盤 Disc</label>
+          <label>吸附 Snap
+            <select id="o-snap">
+              <option value="1">1 cm</option>
+              <option value="0.5" selected>0.5 cm</option>
+              <option value="0.1">0.1 cm</option>
+            </select></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>下載<span>Download</span></h2>
+        <div class="lock">
+          <label><input type="checkbox" id="o-lock" checked> 固定桿鎖定成</label>
+          <input type="number" id="o-target" min="2" max="25" step="0.5" value="11" inputmode="decimal" aria-label="固定桿長度 cm"> cm
+          <span class="unit">其他桿等比例縮放 · scale the rest to match</span>
+        </div>
+        <p class="kline" id="kline"></p>
+        <ul class="warns" id="warns"></ul>
+        <div class="exports">
+          <button class="btn dark" id="x-pdf" type="button">PDF · A4 1:1 <small>零件＋運動圖</small></button>
+          <button class="btn" id="x-svg" type="button">SVG · 零件 <small>Parts</small></button>
+          <button class="btn" id="x-svg2" type="button">SVG · 運動圖 <small>Motion diagram</small></button>
+        </div>
+        <p class="hint">列印時選「實際大小／100%」，再用尺量頁尾的 5 cm 比例尺。 · Print at 100% (actual size) and check the 5 cm bar.</p>
+        <p class="saymsg" id="saymsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="text">
+    <div>
+      <h2>四種狀態</h2>
+      <div class="states">
+        <div><i style="background:var(--ok)"></i><p><b>轉得動</b>：曲柄可以轉一整圈。最短桿＋最長桿比另外兩根的和還短，而且最短的是曲柄或固定桿。</p></div>
+        <div><i style="background:var(--warn)"></i><p><b>臨界</b>：兩邊剛好相等，轉到某個角度時桿子會拉成一直線。數學上轉得過去，實際的紙卡會因為摩擦和孔位誤差卡住，或突然翻到另一種組法。</p></div>
+        <div><i style="background:var(--rocker)"></i><p><b>只能擺動</b>：曲柄轉到一半就被拉直的兩根桿擋住，只能來回擺。這時曲柄要改用手推，或改桿長。</p></div>
+        <div><i style="background:var(--bad)"></i><p><b>組不起來</b>：不管曲柄轉到哪裡，連桿和搖桿都接不到一起。</p></div>
+      </div>
+    </div>
+    <div class="en">
+      <h2>Four states</h2>
+      <p><b>It turns</b>: the crank goes all the way round. Shortest plus longest is less than the other two together, and the shortest bar is the crank or the ground.</p>
+      <p><b>Critical</b>: the two sums are equal, so at one angle the bars pull into a straight line. In theory it passes; in card and pins it tends to jam or flip to the other assembly.</p>
+      <p><b>Swings only</b>: two bars pull straight before the crank completes a turn, so it rocks back and forth.</p>
+      <p><b>Can't assemble</b>: at no crank angle do the coupler and the rocker meet.</p>
+    </div>
+  </section>
+
+  <section class="text">
+    <div>
+      <h2>做成實體</h2>
+      <ol>
+        <li>A4 列印選「實際大小」，量一下頁尾的 5 cm。</li>
+        <li>可以先在格線上畫自己的造型，再貼到卡紙上，沿外框剪下。</li>
+        <li>用圖釘在十字中心戳孔（約 2 mm），兩個固定軸照 L1 固定桿的孔距戳在珍珠板上（L1 也可以剪下來當底座）。</li>
+        <li>傳力角太小（小於 30°）時，紙卡容易卡住，可以把搖桿加長或固定軸挪近一點。</li>
+      </ol>
+    </div>
+    <div class="en">
+      <h2>Make it</h2>
+      <ol>
+        <li>Print the A4 sheet at actual size and measure the 5 cm bar.</li>
+        <li>Draw your own figure on the grid if you like, glue the sheet to card and cut along the outlines.</li>
+        <li>Pierce each cross with a thumbtack (about 2 mm) and pin the two fixed pivots into foam board at the L1 spacing (or cut L1 out as the base).</li>
+        <li>If the transmission angle drops under 30°, the card tends to jam: lengthen the rocker or bring the fixed pivots closer.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+// ===== CORE-START (pure geometry, layout and file writers; no DOM) =====
+const TAU = Math.PI * 2, EPS = 1e-6;
+const V = (x, y) => ({ x, y });
+const add = (p, q) => V(p.x + q.x, p.y + q.y), sub = (p, q) => V(p.x - q.x, p.y - q.y);
+const mul = (p, k) => V(p.x * k, p.y * k), len = p => Math.hypot(p.x, p.y), rot90 = p => V(-p.y, p.x);
+const dot = (p, q) => p.x * q.x + p.y * q.y, cross = (p, q) => p.x * q.y - p.y * q.x;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const r2 = x => Math.round(x * 100) / 100;
+
+function ground(s) { const g = sub(s.O4, s.O2); return { d: len(g), phi: Math.atan2(g.y, g.x) }; }
+
+// Both assemblies for a crank angle. side = +1 puts B to the left of A→B₀.
+function candidates(s, th) {
+  const A = add(s.O2, V(s.a * Math.cos(th), s.a * Math.sin(th)));
+  const v = sub(s.O4, A), r = len(v);
+  if (r < EPS || r > s.b + s.c + EPS || r < Math.abs(s.b - s.c) - EPS) return null;
+  const x = (s.b * s.b - s.c * s.c + r * r) / (2 * r), h = Math.sqrt(Math.max(0, s.b * s.b - x * x));
+  const u = mul(v, 1 / r), base = add(A, mul(u, x)), n = mul(rot90(u), h);
+  return { A, r, B1: add(base, n), B2: sub(base, n) };
+}
+function pose(s, th, A, B, r) {
+  const e = mul(sub(B, A), 1 / s.b);
+  const P = add(add(A, mul(e, s.p)), mul(rot90(e), s.q));
+  const mu = Math.acos(clamp((s.b * s.b + s.c * s.c - r * r) / (2 * s.b * s.c), -1, 1));
+  return { th, A, B, P, r, mu, side: Math.sign(cross(sub(s.O4, A), sub(B, A))) || 1 };
+}
+function solve(s, th, side) {
+  const c = candidates(s, th); if (!c) return null;
+  return pose(s, th, c.A, side >= 0 ? c.B1 : c.B2, c.r);
+}
+// Follow the motion: pick the assembly closest to where B was heading (handles change points).
+function solveNear(s, th, pred) {
+  const c = candidates(s, th); if (!c) return null;
+  const B = len(sub(c.B1, pred)) <= len(sub(c.B2, pred)) ? c.B1 : c.B2;
+  return pose(s, th, c.A, B, c.r);
+}
+
+// Crank angles that assemble: {full:true} or {ivs:[[lo,hi],...]} or null.
+function reach(s) {
+  const { d, phi } = ground(s), a = s.a, rmax = s.b + s.c, rmin = Math.abs(s.b - s.c);
+  if (d < EPS || a < EPS) return null;
+  if (a + d < rmin - EPS || Math.abs(a - d) > rmax + EPS) return null;
+  const okMax = a + d <= rmax + EPS, okMin = Math.abs(a - d) >= rmin - EPS;
+  if (okMax && okMin) return { full: true };
+  const ang = r => Math.acos(clamp((a * a + d * d - r * r) / (2 * a * d), -1, 1));
+  const pMax = okMax ? Math.PI : ang(rmax), pMin = okMin ? 0 : ang(rmin);
+  if (pMin > pMax + EPS) return null;
+  if (okMin) return { ivs: [[phi - pMax, phi + pMax]] };
+  if (okMax) return { ivs: [[phi + pMin, phi + TAU - pMin]] };
+  return { ivs: [[phi + pMin, phi + pMax], [phi - pMax, phi - pMin]] };
+}
+// Bring an angle into one of the intervals; returns {th, iv}.
+function inReach(R, th) {
+  if (!R) return null;
+  if (R.full) return { th, iv: null };
+  let best = null;
+  for (const iv of R.ivs) {
+    for (const k of [-2, -1, 0, 1, 2]) {
+      const t = th + k * TAU, c = clamp(t, iv[0], iv[1]), dist = Math.abs(c - t);
+      if (!best || dist < best.dist - 1e-9) best = { th: c, iv, dist };
+    }
+  }
+  return best;
+}
+
+const NAMES = {
+  dc: ['雙曲柄', 'Double crank'], cr: ['曲柄搖桿', 'Crank-rocker'], dr: ['雙搖桿', 'Double rocker'],
+  rc: ['搖桿曲柄', 'Rocker-crank'], cp: ['變點', 'Change point'], tr: ['三搖桿', 'Triple rocker']
+};
+function classify(s) {
+  const { d } = ground(s), L = [s.a, s.b, s.c, d], S = [...L].sort((x, y) => x - y);
+  const sl = S[0] + S[3], pq = S[1] + S[2], diff = pq - sl;
+  let type;
+  if (Math.abs(diff) <= 1e-4) type = 'cp';
+  else if (diff < 0) type = 'tr';
+  else if (d <= S[0] + 1e-9) type = 'dc';
+  else if (s.a <= S[0] + 1e-9) type = 'cr';
+  else if (s.b <= S[0] + 1e-9) type = 'dr';
+  else type = 'rc';
+  const R = reach(s);
+  let state;
+  if (!R) state = 'none';
+  else if (R.full) {
+    const m = Math.min(s.b + s.c - (s.a + d), Math.abs(s.a - d) - Math.abs(s.b - s.c));
+    state = m <= 1e-4 ? 'crit' : 'turn';
+  } else state = 'jam';
+  return { type, state, sl, pq, R };
+}
+
+// One full cycle of poses starting from the current one.
+function cycle(s, cur, dir, N = 720) {
+  const R = reach(s); if (!R || !cur) return [];
+  const out = [cur];
+  if (R.full) {
+    let p0 = cur, p1 = cur;
+    for (let i = 1; i <= N; i++) {
+      const th = cur.th + dir * TAU * i / N;
+      const pred = add(p1.B, sub(p1.B, p0.B));
+      const q = solveNear(s, th, pred); if (!q) break;
+      out.push(q); p0 = p1; p1 = q;
+    }
+    return out;
+  }
+  const iv = inReach(R, cur.th).iv, M = N / 2;
+  out.length = 0;
+  for (let i = 0; i <= M; i++) { const q = solve(s, iv[0] + (iv[1] - iv[0]) * i / M, cur.side); if (q) out.push(q); }
+  for (let i = 0; i <= M; i++) { const q = solve(s, iv[1] - (iv[1] - iv[0]) * i / M, -cur.side); if (q) out.push(q); }
+  return out;
+}
+// Where bars pull straight: rocker reversal (crank-rocker) or input limits (swinging crank).
+function straights(s, cyc) {
+  if (cyc.length < 3) return [];
+  const R = reach(s); if (!R) return [];
+  if (!R.full) {
+    const iv = inReach(R, cyc[0].th).iv;
+    return [solve(s, iv[0], cyc[0].side), solve(s, iv[1], cyc[0].side)].filter(Boolean).map(q => ({ q, kind: 'in' }));
+  }
+  const out = [], ang = q => Math.atan2(q.B.y - s.O4.y, q.B.x - s.O4.x);
+  let prev = ang(cyc[0]), dPrev = 0, unwrapped = [prev];
+  for (let i = 1; i < cyc.length; i++) { let a = ang(cyc[i]); while (a - prev > Math.PI) a -= TAU; while (a - prev < -Math.PI) a += TAU; unwrapped.push(a); prev = a; }
+  for (let i = 1; i < cyc.length - 1; i++) {
+    const d1 = unwrapped[i] - unwrapped[i - 1], d2 = unwrapped[i + 1] - unwrapped[i];
+    if (d1 * d2 < 0 && Math.abs(d1) + Math.abs(d2) > 0) out.push({ q: cyc[i], kind: 'out' });
+  }
+  // Critical: all bars in line somewhere (singular point).
+  const { d } = ground(s);
+  for (const q of cyc) if (Math.abs(q.r - (s.b + s.c)) < 2e-3 || Math.abs(q.r - Math.abs(s.b - s.c)) < 2e-3) { out.push({ q, kind: 'crit' }); break; }
+  return out.slice(0, 4);
+}
+
+// ---- Parts: everything in mm, page y down ----
+const SIZES = { p: { w: 210, h: 297 }, l: { w: 297, h: 210 } };
+const MARGIN = 8, TOP = 33, BOTTOM = 16, R_BAR = 7.5, DOT_R = 1;
+const SCHOOL = '國立中央大學附屬中壢高中 生活科技 機構實作';
+const ROLE = { L1: ['固定桿', 'ground'], L2: ['曲柄', 'crank'], L3: ['連桿', 'coupler'], L4: ['搖桿', 'rocker'] };
+function hullOfCircles(pts, R) {
+  const sm = [];
+  for (const p of pts) for (let i = 0; i < 48; i++) { const t = TAU * i / 48; sm.push(V(p.x + R * Math.cos(t), p.y + R * Math.sin(t))); }
+  sm.sort((a, b) => a.x - b.x || a.y - b.y);
+  const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = [], up = [];
+  for (const p of sm) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = sm.length - 1; i >= 0; i--) { const p = sm[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+const cm2 = x => (Math.round(x * 100) / 100).toFixed(2);
+const fmtcm = x => String(r2(x));
+
+// The design as it will be printed: every length times k so the ground is `target` cm.
+function scaled(s, target) {
+  const { d } = ground(s), k = target ? target / d : 1;
+  return { k, a: s.a * k, b: s.b * k, c: s.c * k, d: d * k, p: s.p * k, q: s.q * k };
+}
+function partList(D, disc, sh) {
+  const P = V(D.p * 10, -D.q * 10), parts = [];
+  const bar = (id, h1, h2, L, extra) => ({ id, holes: [{ p: V(0, 0), t: h1 }, { p: V(L * 10, 0), t: h2 }, ...(extra || [])], dist: [[h1, h2, L]] });
+  parts.push(bar('L1', 'J1', 'J2', D.d));
+  const cr = bar('L2', 'J1', 'J3', D.a); if (disc) cr.circle = Math.max(D.a * 10 + 8, 14); parts.push(cr);
+  const co = bar('L3', 'J3', 'J4', D.b);
+  if (len(P) > 3 && len(sub(P, V(D.b * 10, 0))) > 3) { co.holes.push({ p: P, t: 'J5' }); co.dist.push(['J3', 'J5', len(P) / 10], ['J4', 'J5', len(sub(P, V(D.b * 10, 0))) / 10]); }
+  parts.push(co);
+  parts.push(bar('L4', 'J2', 'J4', D.c));
+  for (const pt of parts) {
+    const raw = !pt.circle && sh && sh.parts[pt.id];
+    if (raw) {
+      const polys = raw.map(path => path.map(q => V(q.x * sh.f, -q.y * sh.f))).filter(q => q.length > 2);
+      polys.sort((A, B) => Math.abs(polyArea(B)) - Math.abs(polyArea(A)));
+      if (polys.length && pt.holes.every(h => inPoly(h.p, polys[0]))) { pt.outline = polys[0]; pt.extra = polys.slice(1); pt.custom = true; }
+    }
+    if (!pt.outline) pt.outline = pt.circle ? null : hullOfCircles(pt.holes.map(h => h.p), R_BAR);
+    const all = pt.circle ? [V(-pt.circle, -pt.circle), V(pt.circle, pt.circle)] : [pt.outline, ...(pt.extra || [])].flat();
+    const xs = all.map(q => q.x), ys = all.map(q => q.y);
+    pt.box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  }
+  return parts;
+}
+// Printable checks; nothing is changed, only reported.
+function checks(D, parts) {
+  const out = [];
+  const L = { L1: D.d, L2: D.a, L3: D.b, L4: D.c };
+  const short = Object.keys(L).filter(k => L[k] < 1.2 - 1e-9);
+  for (const k of short) out.push(`${k} ${ROLE[k][0]}縮放後孔距只有 ${cm2(L[k])} cm，小於 1.2 cm，圖釘或鑽孔不好施工。`);
+  const maxW = SIZES.l.w - 2 * MARGIN - 4, maxH = SIZES.l.h - TOP - BOTTOM - 4;
+  for (const pt of parts) {
+    const w = pt.box.x1 - pt.box.x0, h = pt.box.y1 - pt.box.y0;
+    if (w > maxW || h > maxH) out.push(`${pt.id} ${ROLE[pt.id][0]}外形約 ${cm2(w / 10)} × ${cm2(h / 10)} cm，超出 A4 可列印範圍。`);
+  }
+  return out;
+}
+
+function gridPrims(W, x0, y0, x1, y1) {
+  const P = [];
+  for (let x = Math.ceil(x0 / 10) * 10; x <= x1 + 1e-6; x += 10) P.push({ k: 'line', x1: x, y1: y0, x2: x, y2: y1, w: x % 50 === 0 ? .22 : .12, gray: x % 50 === 0 ? .55 : .72 });
+  for (let y = Math.ceil(y0 / 10) * 10; y <= y1 + 1e-6; y += 10) P.push({ k: 'line', x1: x0, y1: y, x2: x1, y2: y, w: y % 50 === 0 ? .22 : .12, gray: y % 50 === 0 ? .55 : .72 });
+  return P;
+}
+function headerPrims(W, title, names) {
+  const P = [];
+  P.push({ k: 'text', s: SCHOOL, x: MARGIN, y: 13, size: 4.4, bold: true });
+  if (names) {
+    let x = MARGIN;
+    for (const [lab, w] of [['班級', 24], ['座號', 18], ['姓名', 44]]) {
+      P.push({ k: 'text', s: lab, x, y: 21, size: 3.4 });
+      P.push({ k: 'line', x1: x + 8.5, y1: 22, x2: x + 8.5 + w, y2: 22, w: .3 });
+      x += 8.5 + w + 6;
+    }
+  }
+  P.push({ k: 'text', s: title, x: MARGIN, y: names ? 28.5 : 21, size: 3.2, gray: .2 });
+  P.push({ k: 'line', x1: MARGIN, y1: 31, x2: W - MARGIN, y2: 31, w: .35 });
+  return P;
+}
+function footerPrims(W, H, left) {
+  const y = H - 8, x1 = W - MARGIN, x0 = x1 - 50, P = [];
+  P.push({ k: 'rect', x: x0 - 1, y: y - 4.5, w: 52, h: 7.5, fill: 1, w0: 0 });
+  P.push({ k: 'rect', x: x0, y: y - 1.6, w: 50, h: 1.6, w0: .25 });
+  for (let i = 0; i < 5; i += 2) P.push({ k: 'rect', x: x0 + i * 10, y: y - 1.6, w: 10, h: 1.6, fill: 0, w0: 0 });
+  P.push({ k: 'text', s: '0', x: x0, y: y + 2.6, size: 2.4, anchor: 'middle' });
+  P.push({ k: 'text', s: '5 cm', x: x1, y: y + 2.6, size: 2.4, anchor: 'middle' });
+  P.push({ k: 'text', s: '印出後量一量：這段應該是 5 cm', x: x0 - 3, y: y + .2, size: 2.6, anchor: 'end', gray: .2 });
+  if (left) P.push({ k: 'text', s: left, x: MARGIN, y: y + .2, size: 2.6, gray: .25 });
+  return P;
+}
+function warnPrims(W, y, lines) {
+  if (!lines.length) return [];
+  const h = 7 + lines.length * 5.2, P = [];
+  P.push({ k: 'rect', x: MARGIN + 2, y, w: W - 2 * MARGIN - 4, h, fill: 1, w0: .8 });
+  P.push({ k: 'text', s: '注意！請先確認再剪 · Check before cutting', x: MARGIN + 5, y: y + 5.6, size: 3.6, bold: true });
+  lines.forEach((t, i) => P.push({ k: 'text', s: '▲ ' + t, x: MARGIN + 5, y: y + 11 + i * 5.2, size: 3.2, bold: true }));
+  return P;
+}
+const warnH = lines => lines.length ? 9 + lines.length * 5.2 : 0;
+
+function holePrims(c, t) {
+  return [
+    { k: 'line', x1: c.x - 3, y1: c.y, x2: c.x + 3, y2: c.y, w: .18 },
+    { k: 'line', x1: c.x, y1: c.y - 3, x2: c.x, y2: c.y + 3, w: .18 },
+    { k: 'circle', cx: c.x, cy: c.y, r: DOT_R, w: 0, fill: true },
+    { k: 'text', s: t, x: c.x + 1.8, y: c.y - 2, size: 2.7 }
+  ];
+}
+
+// Lay the parts out flat on the 1 cm grid; returns [{w,h,P}] pages.
+function partsPages(s, opt, extraInfo) {
+  const D = scaled(s, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(s, D));
+  const warns = checks(D, parts);
+  const maxW = Math.max(...parts.map(p => p.box.x1 - p.box.x0));
+  const size = maxW > SIZES.p.w - 2 * MARGIN - 4 ? SIZES.l : SIZES.p, W = size.w, H = size.h;
+  const area = { x0: MARGIN, y0: TOP, x1: W - MARGIN, y1: H - BOTTOM - warnH(warns) };
+  const CAP = 9.5, GAP = 5;
+  const order = [...parts].sort((a, b) => (b.box.x1 - b.box.x0) - (a.box.x1 - a.box.x0));
+  const pages = [];
+  let pg, cx, cy, rowB;
+  const newPage = () => { pg = []; pages.push(pg); cx = area.x0 + 3; cy = area.y0 + 3; rowB = cy; };
+  newPage();
+  for (const pt of order) {
+    const gx = v => Math.ceil(v / 10 - 1e-9) * 10;
+    let ox = gx(cx - pt.box.x0), oy = gx(cy - pt.box.y0);
+    if (ox + pt.box.x1 > area.x1 - 1 && pg.length) { cx = area.x0 + 3; cy = rowB + GAP; ox = gx(cx - pt.box.x0); oy = gx(cy - pt.box.y0); }
+    if (oy + pt.box.y1 + CAP > area.y1 && pg.length) { newPage(); ox = gx(cx - pt.box.x0); oy = gx(cy - pt.box.y0); }
+    pg.push({ pt, ox, oy });
+    cx = ox + pt.box.x1 + GAP;
+    rowB = Math.max(rowB, oy + pt.box.y1 + CAP);
+  }
+  const kLine = opt.lock ? `固定桿鎖定 ${fmtcm(opt.target)} cm · 縮放倍率 k = ${D.k.toFixed(3)}` : '原尺寸 1:1 · k = 1';
+  return pages.map((items, i) => {
+    const P = [...headerPrims(W, `四連桿零件 Four-bar parts　${kLine}` + (pages.length > 1 ? `　(${i + 1}/${pages.length})` : ''), i === 0)];
+    P.push(...gridPrims(W, MARGIN, TOP, W - MARGIN, H - BOTTOM));
+    for (const { pt, ox, oy } of items) {
+      const T = q => V(q.x + ox, q.y + oy);
+      if (pt.circle) P.push({ k: 'circle', cx: ox, cy: oy, r: pt.circle, w: .45 });
+      else P.push({ k: 'poly', pts: pt.outline.map(T), closed: true, w: .45 });
+      for (const e of pt.extra || []) P.push({ k: 'poly', pts: e.map(T), closed: true, w: .3 });
+      for (const h of pt.holes) P.push(...holePrims(T(h.p), h.t));
+      const yb = oy + pt.box.y1;
+      P.push({ k: 'rect', x: ox + pt.box.x0 - .5, y: yb + 1, w: Math.max(pt.custom ? 52 : 36, pt.box.x1 - pt.box.x0 + 1), h: 8, fill: 1, w0: 0 });
+      P.push({ k: 'text', s: `${pt.id} ${ROLE[pt.id][0]}${pt.circle ? '（圓盤）' : pt.custom ? '（MotionGen 外型）' : ''}`, x: ox + pt.box.x0, y: yb + 4.4, size: 3.2, bold: true });
+      P.push({ k: 'text', s: pt.dist.map(([u, v, L]) => `${u}–${v} 孔距 ${cm2(L)} cm`).join('　'), x: ox + pt.box.x0, y: yb + 8.4, size: 2.8 });
+    }
+    if (i === 0) P.push(...warnPrims(W, H - BOTTOM - warnH(warns) + 2, warns));
+    P.push(...footerPrims(W, H, extraInfo));
+    return { w: W, h: H, P };
+  });
+}
+
+function motionPage(s, cyc, ghosts, cur, opt, extraInfo) {
+  const D = scaled(s, opt.lock ? opt.target : 0), K = D.k * 10; // world cm → mm
+  const pts = [s.O2, s.O4];
+  for (const q of cyc) pts.push(q.A, q.B, q.P);
+  const xs = pts.map(p => p.x * K), ys = pts.map(p => -p.y * K);
+  const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+  const fitIn = sz => Math.min(1, (sz.w - 2 * MARGIN - 16) / Math.max(1, bw), (sz.h - TOP - BOTTOM - 24) / Math.max(1, bh));
+  const size = fitIn(SIZES.l) > fitIn(SIZES.p) + 1e-9 ? SIZES.l : SIZES.p, W = size.w, H = size.h, f = fitIn(size);
+  const cxm = (Math.min(...xs) + Math.max(...xs)) / 2, cym = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let ox = W / 2 - f * cxm, oy = TOP + 6 + (H - TOP - BOTTOM - 16) / 2 - f * cym;
+  if (f === 1) { ox = Math.round((ox + s.O2.x * K) / 10) * 10 - s.O2.x * K; oy = Math.round((oy - s.O2.y * K) / 10) * 10 + s.O2.y * K; }
+  const M = p => V(ox + f * p.x * K, oy - f * p.y * K);
+  const P = [...headerPrims(W, `四連桿運動圖 Motion diagram　${f === 1 ? '1:1，格線一格 1 cm' : `縮小為 ${Math.round(f * 100)}%`}${opt.lock ? `　k = ${D.k.toFixed(3)}` : ''}`, false)];
+  if (f === 1) P.push(...gridPrims(W, MARGIN, TOP, W - MARGIN, H - BOTTOM));
+  if (cyc.length > 1) P.push({ k: 'poly', pts: cyc.map(q => M(q.P)), closed: false, w: .5, gray: .15, dash: [1.6, 1] });
+  for (const g of ghosts) P.push({ k: 'poly', pts: [M(s.O2), M(g.q.A), M(g.q.B), M(s.O4)], w: .3, gray: .4, dash: [.6, 1.2] });
+  if (cur) {
+    P.push({ k: 'line', x1: M(s.O2).x, y1: M(s.O2).y, x2: M(s.O4).x, y2: M(s.O4).y, w: .5, dash: [3, 1.5] });
+    P.push({ k: 'poly', pts: [M(s.O2), M(cur.A)], w: 1.6 });
+    P.push({ k: 'poly', pts: [M(cur.A), M(cur.B), M(cur.P), M(cur.A)], w: 1, gray: .2 });
+    P.push({ k: 'poly', pts: [M(s.O4), M(cur.B)], w: 1.6, gray: .1 });
+    for (const [p, t] of [[s.O2, 'J1'], [s.O4, 'J2'], [cur.A, 'J3'], [cur.B, 'J4'], [cur.P, 'J5']]) {
+      if (t === 'J5' && (len(sub(cur.P, cur.A)) < .3 || len(sub(cur.P, cur.B)) < .3)) continue;
+      const c = M(p); P.push({ k: 'rect', x: c.x + 1.2, y: c.y - 5.2, w: 6.4, h: 4, fill: 1, w0: 0 });
+      P.push(...holePrims(c, t));
+    }
+  }
+  P.push({ k: 'text', s: '粗線＝目前位置（L2 曲柄最粗）　點線＝J5 的軌跡　細點線＝拉直位置', x: MARGIN, y: H - BOTTOM - 2, size: 2.8, gray: .25 });
+  P.push(...footerPrims(W, H, extraInfo));
+  return { w: W, h: H, P };
+}
+
+// ---- SVG writer ----
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toSVG(pages) {
+  const W = Math.max(...pages.map(p => p.w)), H = pages.reduce((t, p) => t + p.h, 0), f = n => +n.toFixed(3);
+  const col = g => { const v = Math.round((g || 0) * 255); return `rgb(${v},${v},${v})`; };
+  let o = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">\n<rect width="${W}" height="${H}" fill="#fff"/>\n`;
+  let y0 = 0;
+  for (const pg of pages) {
+    o += `<g transform="translate(0 ${y0})" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">\n`;
+    for (const p of pg.P) {
+      const st = `stroke="${col(p.gray)}" stroke-width="${p.w || .3}"` + (p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '');
+      if (p.k === 'line') o += `<line x1="${f(p.x1)}" y1="${f(p.y1)}" x2="${f(p.x2)}" y2="${f(p.y2)}" ${st}/>\n`;
+      else if (p.k === 'poly') o += `<${p.closed ? 'polygon' : 'polyline'} points="${p.pts.map(q => f(q.x) + ',' + f(q.y)).join(' ')}" ${st}/>\n`;
+      else if (p.k === 'circle') o += p.fill ? `<circle cx="${f(p.cx)}" cy="${f(p.cy)}" r="${f(p.r)}" fill="${col(p.gray)}" stroke="none"/>\n` : `<circle cx="${f(p.cx)}" cy="${f(p.cy)}" r="${f(p.r)}" ${st}/>\n`;
+      else if (p.k === 'rect') o += `<rect x="${f(p.x)}" y="${f(p.y)}" width="${f(p.w)}" height="${f(p.h)}" fill="${p.fill === undefined ? 'none' : col(p.fill)}" ${p.w0 ? `stroke="#000" stroke-width="${p.w0}"` : 'stroke="none"'}/>\n`;
+      else if (p.k === 'text') o += `<text x="${f(p.x)}" y="${f(p.y)}" font-size="${p.size}" fill="${col(p.gray)}" stroke="none"${p.bold ? ' font-weight="700"' : ''}${p.anchor === 'end' ? ' text-anchor="end"' : p.anchor === 'middle' ? ' text-anchor="middle"' : ''}>${esc(p.s)}</text>\n`;
+    }
+    o += `</g>\n`;
+    y0 += pg.h;
+  }
+  return o + `</svg>\n`;
+}
+
+// ---- PDF writer (vector lines; text as 600 dpi stencil images) ----
+const PT = 72 / 25.4;
+async function deflate(u8) {
+  try {
+    if (typeof CompressionStream === 'undefined') return null;
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) { return null; }
+}
+async function toPDF(pages, raster) {
+  const enc = new TextEncoder(), n = v => +v.toFixed(3);
+  const objs = [];
+  const add = (dict, stream) => { objs.push({ dict, stream }); return objs.length; };
+  const catalog = add(''), pagesObj = add('');
+  const kids = [], cache = new Map();
+  for (const pg of pages) {
+    const X = x => n(x * PT), Y = y => n((pg.h - y) * PT);
+    let ops = '1 J 1 j\n'; const xo = {};
+    for (const p of pg.P) {
+      const g = n(p.gray || 0);
+      if (p.k === 'text') {
+        const key = (p.bold ? 'b' : 'r') + p.size + '|' + p.s;
+        let im = cache.get(key);
+        if (im === undefined) {
+          const r = raster ? await raster(p) : null;
+          if (r) {
+            const z = await deflate(r.bytes);
+            const id = add(`/Type /XObject /Subtype /Image /Width ${r.w} /Height ${r.h} /ImageMask true /BitsPerComponent 1 /Decode [0 1]${z ? ' /Filter /FlateDecode' : ''}`, z || r.bytes);
+            im = { id, ...r };
+          } else im = null;
+          cache.set(key, im);
+        }
+        if (!im) continue;
+        const name = 'T' + im.id; xo[name] = im.id;
+        const left = p.x - im.pad - (p.anchor === 'end' ? im.tw : p.anchor === 'middle' ? im.tw / 2 : 0);
+        const top = p.y - im.asc;
+        ops += `q ${g} g ${n(im.wmm * PT)} 0 0 ${n(im.hmm * PT)} ${X(left)} ${Y(top + im.hmm)} cm /${name} Do Q\n`;
+        continue;
+      }
+      if (p.k === 'rect') {
+        const fill = p.fill !== undefined, stroke = !!p.w0;
+        if (!fill && !stroke) continue;
+        ops += `${fill ? n(p.fill) + ' g ' : ''}0 G ${n((p.w0 || .1) * PT)} w [] 0 d ${X(p.x)} ${Y(p.y + p.h)} ${n(p.w * PT)} ${n(p.h * PT)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}\n`;
+        continue;
+      }
+      ops += `${n((p.w || .3) * PT)} w ${g} G ${g} g ${p.dash ? '[' + p.dash.map(d => n(d * PT)).join(' ') + '] 0 d' : '[] 0 d'}\n`;
+      if (p.k === 'line') ops += `${X(p.x1)} ${Y(p.y1)} m ${X(p.x2)} ${Y(p.y2)} l S\n`;
+      else if (p.k === 'poly') ops += p.pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + (p.closed ? ' h S\n' : ' S\n');
+      else if (p.k === 'circle') {
+        const c = .5523 * p.r, cx = p.cx, cy = p.cy, r = p.r;
+        ops += `${X(cx + r)} ${Y(cy)} m ${X(cx + r)} ${Y(cy - c)} ${X(cx + c)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c ${X(cx - c)} ${Y(cy - r)} ${X(cx - r)} ${Y(cy - c)} ${X(cx - r)} ${Y(cy)} c ${X(cx - r)} ${Y(cy + c)} ${X(cx - c)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c ${X(cx + c)} ${Y(cy + r)} ${X(cx + r)} ${Y(cy + c)} ${X(cx + r)} ${Y(cy)} c ${p.fill ? 'f' : 'S'}\n`;
+      }
+    }
+    const raw = enc.encode(ops), z = await deflate(raw);
+    const content = add(z ? '/Filter /FlateDecode' : '', z || raw);
+    const xs = Object.entries(xo).map(([k, v]) => `/${k} ${v} 0 R`).join(' ');
+    kids.push(add(`/Type /Page /Parent ${pagesObj} 0 R /MediaBox [0 0 ${n(pg.w * PT)} ${n(pg.h * PT)}] /Resources << /XObject << ${xs} >> >> /Contents ${content} 0 R`));
+  }
+  objs[catalog - 1].dict = `/Type /Catalog /Pages ${pagesObj} 0 R /ViewerPreferences << /PrintScaling /None >>`;
+  objs[pagesObj - 1].dict = `/Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length}`;
+  const chunks = [], offs = []; let off = 0;
+  const push = u => { chunks.push(u); off += u.length; };
+  push(enc.encode('%PDF-1.6\n')); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  objs.forEach((o, i) => {
+    offs.push(off);
+    if (o.stream) { push(enc.encode(`${i + 1} 0 obj\n<< ${o.dict} /Length ${o.stream.length} >>\nstream\n`)); push(o.stream); push(enc.encode('\nendstream\nendobj\n')); }
+    else push(enc.encode(`${i + 1} 0 obj\n<< ${o.dict} >>\nendobj\n`));
+  });
+  const xref = off;
+  let x = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  x += `trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  push(enc.encode(x));
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+// ---------- MotionGen import (joints, links, ground, crank; outlines from .motiongen) ----------
+function polyArea(P) { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j].x * P[i].y - P[i].x * P[j].y; return a / 2; }
+function inPoly(p, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; }
+  return c;
+}
+// Outlines only fit while the bar ratios are the imported ones.
+function shapeOK(s) {
+  const h = s && s.shape; if (!h || !h.sig) return false;
+  const { d } = ground(s), m = d / h.sig.d;
+  return ['a', 'b', 'c'].every(k => Math.abs(s[k] - h.sig[k] * m) <= 1e-4 * Math.max(1, h.sig[k] * m));
+}
+function shapeFor(s, D) { return shapeOK(s) ? { f: 10 * D.d / s.shape.sig.d, parts: s.shape.parts } : null; }
+// Where each part's holes come from: [first hole, second hole].
+function partEnds(s, q) { return { L1: [s.O2, s.O4], L2: [s.O2, q.A], L3: [q.A, q.B], L4: [s.O4, q.B] }; }
+
+const UNIT_CM = { cm: 1, mm: .1, in: 2.54, inch: 2.54, m: 100, ft: 30.48 };
+function parseMotionGenJSON(txt) {
+  const d = JSON.parse(txt), m = d && d.mechanism;
+  if (!m || !Array.isArray(m.joints) || !Array.isArray(m.links)) throw new Error('not-motiongen');
+  const name = {}; m.joints.forEach((j, i) => { name[j.id] = 'J' + (i + 1); });
+  const joints = {}; m.joints.forEach((j, i) => { joints['J' + (i + 1)] = V(+j.x, +j.y); });
+  const links = m.links.map((l, i) => ({ name: 'L' + (i + 1), joints: (l.jointIds || []).map(id => name[id]).filter(Boolean), paths: Array.isArray(l.paths) ? l.paths.filter(Array.isArray).map(p => p.map(q => V(+q.x, +q.y))) : null, isGround: !!l.isGround }));
+  const gi = links.findIndex(l => l.isGround);
+  const a = (m.actuators || []).find(x => x && x.at && x.from && x.to);
+  return {
+    kind: 'motiongen', unit: String((d.settings && d.settings.linearUnit) || 'cm').toLowerCase(), joints, links,
+    ground: gi >= 0 ? gi : null, act: a ? { from: name[a.from], at: name[a.at], to: name[a.to] } : null,
+    slots: (m.slots || []).length + (m.cylinders || []).length
+  };
+}
+function parseMotionGenText(txt) {
+  const t = String(txt).replace(/[\\*]/g, ' ').replace(/[−–—]/g, '-').replace(/\s+/g, ' ');
+  const at = re => { const i = t.search(re); return i < 0 ? null : i; };
+  const iJ = at(/Joint Information/i), iL = at(/Link Information/i), iA = at(/Actuator Information/i);
+  const cut = (a, ...ends) => { if (a === null) return ''; const e = ends.filter(x => x !== null && x > a); return t.slice(a, e.length ? Math.min(...e) : t.length); };
+  const sJ = iJ === null ? t : cut(iJ, iL, iA), sL = iL === null ? t : cut(iL, iA, iJ), sA = cut(iA, iJ, iL);
+  const N = '(-?\\d+(?:\\.\\d+)?)';
+  const joints = {}; let r;
+  const reJ = new RegExp('\\b(J\\d+)\\s+' + N + '\\s+' + N + '(?!\\s*-\\s*J)', 'g');
+  while ((r = reJ.exec(sJ))) if (!joints[r[1]]) joints[r[1]] = V(+r[2], +r[3]);
+  const links = [], reL = new RegExp('\\b(L\\d+)\\s+(J\\d+(?:\\s*-\\s*J\\d+)+)\\s+' + N, 'g');
+  while ((r = reL.exec(sL))) links.push({ name: r[1], joints: r[2].split('-').map(x => x.trim()), len: +r[3], paths: null });
+  const ra = /\b(A\d+)\s+(J\d+)\s+(J\d+)\s+(J\d+)/.exec(sA);
+  const u = /Length\s*\[\s*([a-z]+)\s*\]/i.exec(t);
+  if (!Object.keys(joints).length || !links.length) throw new Error('no-tables');
+  return { kind: 'pdf', unit: u ? u[1].toLowerCase() : 'cm', joints, links, ground: null, act: ra ? { from: ra[2], at: ra[3], to: ra[4] } : null, slots: 0 };
+}
+
+// Turn an imported design into this page's four-bar: J1 crank pivot, J2 other ground pivot, J3 crank end, J4 rocker end, J5 coupler point.
+function importFourBar(imp, pick) {
+  pick = pick || {};
+  const notes = [], u = UNIT_CM[imp.unit];
+  if (!u) notes.push(`長度單位「${imp.unit}」看不懂，先當成 cm。`);
+  const k = u || 1, J = {};
+  for (const n in imp.joints) J[n] = mul(imp.joints[n], k);
+  const links = imp.links.filter(l => l.joints.length >= 2 && l.joints.every(n => J[n]));
+  const deg = {}; for (const l of links) for (const n of l.joints) deg[n] = (deg[n] || 0) + 1;
+  const main = Object.keys(deg).filter(n => deg[n] >= 2);
+  if (imp.slots) return { ok: false, why: '這個設計有滑槽或汽缸，目前只能匯入純轉動的四連桿。' };
+  if (links.length !== 4 || main.length !== 4) return { ok: false, why: `這個設計有 ${links.length} 根桿、${Object.keys(J).length} 個關節，不是單純的四連桿（四根桿圍成一圈）。目前只能匯入四連桿。` };
+  const mj = l => l.joints.filter(n => deg[n] >= 2);
+  if (links.some(l => mj(l).length !== 2)) return { ok: false, why: '有桿件連到三個以上的關節，桿件沒有圍成一個四邊形。' };
+  const has = (l, n) => l.joints.includes(n);
+  let gi = pick.ground != null ? pick.ground : null, guessed = false;
+  if (gi === null && imp.ground != null) gi = links.indexOf(imp.links[imp.ground]);
+  if ((gi === null || gi < 0) && imp.act) gi = links.findIndex(l => has(l, imp.act.from) && has(l, imp.act.at));
+  const lenOf = l => { const [x, y] = mj(l); return len(sub(J[x], J[y])); };
+  if (gi === null || gi < 0 || !links[gi]) { gi = 0; links.forEach((l, i) => { if (lenOf(l) > lenOf(links[gi])) gi = i; }); guessed = true; }
+  const G = links[gi], [g1, g2] = mj(G);
+  const other = n => links.find(l => l !== G && has(l, n));
+  let o2 = pick.pivot && (pick.pivot === g1 || pick.pivot === g2) ? pick.pivot : null;
+  if (!o2 && imp.act && (imp.act.at === g1 || imp.act.at === g2)) o2 = imp.act.at;
+  if (!o2) { o2 = lenOf(other(g1)) <= lenOf(other(g2)) ? g1 : g2; guessed = true; }
+  const o4 = o2 === g1 ? g2 : g1;
+  const Lc = other(o2), Lr = other(o4);
+  if (!Lc || !Lr || Lc === Lr) return { ok: false, why: '找不到「曲柄—連桿—搖桿」的接法，請改選固定桿。' };
+  const nA = mj(Lc).find(n => n !== o2), nB = mj(Lr).find(n => n !== o4);
+  const Lk = links.find(l => l !== G && l !== Lc && l !== Lr);
+  if (!Lc || !Lr || !Lk || Lc === Lr || !has(Lk, nA) || !has(Lk, nB)) return { ok: false, why: '找不到「曲柄—連桿—搖桿」的接法，請改選固定桿。' };
+  const O2 = J[o2], O4 = J[o4], A = J[nA], B = J[nB];
+  const a = len(sub(A, O2)), b = len(sub(B, A)), c = len(sub(B, O4)), d = len(sub(O4, O2));
+  if (Math.min(a, b, c, d) < 1e-6) return { ok: false, why: '有兩個關節疊在同一點。' };
+  let p = b, q = 0;
+  const extra = Lk.joints.find(n => deg[n] < 2);
+  if (extra) { const e = mul(sub(B, A), 1 / b), X = sub(J[extra], A); p = dot(X, e); q = dot(X, rot90(e)); }
+  for (const l of links) if (l !== Lk && l.joints.some(n => deg[n] < 2)) notes.push(`${l.name} 上多的關節沒有帶進來。`);
+  // table lengths vs. coordinates (PDF)
+  for (const l of links) if (l.len != null && l.joints.length === 2 && Math.abs(l.len * k - lenOf(l)) > .02) notes.push(`${l.name} 表格長度 ${l.len} 和座標算出來的 ${r2(lenOf(l) / k)} 不一樣，以座標為準。`);
+  const role = new Map([[G, ['L1', o2, o4]], [Lc, ['L2', o2, nA]], [Lk, ['L3', nA, nB]], [Lr, ['L4', o4, nB]]]);
+  let shape = null; const got = [];
+  for (const [l, [id, h1, h2]] of role) {
+    if (!l.paths || !l.paths.length) continue;
+    const [f0, f1] = l.joints;
+    let tf = null;
+    const L = len(sub(J[h2], J[h1])) / k;
+    if (f0 === h1 && f1 === h2) tf = q => V(q.x * k, q.y * k);
+    else if (f0 === h2 && f1 === h1) tf = q => V((L - q.x) * k, -q.y * k);
+    if (!tf) { notes.push(`${l.name} 的外型對不上孔位，改用標準長條。`); continue; }
+    shape = shape || { sig: { a, b, c, d }, parts: {} };
+    shape.parts[id] = l.paths.map(path => path.map(tf));
+    got.push(id);
+  }
+  const map = [...role].map(([l, [id, h1, h2]]) => `${id} ${ROLE[id][0]} = 原 ${l.name}（${h1}–${h2}）`);
+  return {
+    ok: true, notes, guessed, map, shapes: got,
+    st: { O2, O4, a, b, c, p, q, shape },
+    theta: Math.atan2(A.y - O2.y, A.x - O2.x), side: Math.sign(cross(sub(O4, A), sub(B, A))) || 1,
+    links: links.map((l, i) => ({ i, name: l.name, ends: mj(l) })), gi, o2, g: [g1, g2]
+  };
+}
+// ===== CORE-END =====
+
+// ---------------- page ----------------
+const $ = id => document.getElementById(id);
+const svg = $('stage');
+const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
+
+const PRESETS = [
+  { k: 'cr', zh: '曲柄搖桿', en: 'Crank-rocker', a: 3, b: 10, c: 8, d: 11, p: 5, q: 4, side: 1 },
+  { k: 'step', zh: '抬腳', en: 'Step loop', a: 3, b: 9, c: 8, d: 11, p: 4.5, q: -6, side: 1 },
+  { k: 'dc', zh: '雙曲柄', en: 'Double crank', a: 12.5, b: 13, c: 13, d: 11, p: 6.5, q: 3, side: 1 },
+  { k: 'par', zh: '平行四邊形', en: 'Parallelogram', a: 4, b: 11, c: 4, d: 11, p: 5.5, q: 3, side: 1 },
+  { k: 'dr', zh: '雙搖桿', en: 'Double rocker', a: 9, b: 4, c: 9, d: 11, p: 2, q: 3, side: 1 },
+  { k: 'tr', zh: '只能擺', en: 'Triple rocker', a: 7, b: 8, c: 5, d: 11, p: 4, q: 3, side: 1 }
+];
+const ROWS = [
+  { k: 'a', zh: 'L2 曲柄', en: 'crank J1–J3', col: 'var(--crank)', min: .5, max: 40 },
+  { k: 'b', zh: 'L3 連桿', en: 'coupler J3–J4', col: 'var(--coupler)', min: .5, max: 40 },
+  { k: 'c', zh: 'L4 搖桿', en: 'rocker J2–J4', col: 'var(--rocker)', min: .5, max: 40 },
+  { k: 'd', zh: 'L1 固定桿', en: 'ground J1–J2', col: 'var(--ink)', min: .5, max: 40 },
+  { k: 'p', zh: 'J5 沿線', en: 'along J3→J4', col: 'transparent', min: -20, max: 45 },
+  { k: 'q', zh: 'J5 偏移', en: 'off the line', col: 'transparent', min: -20, max: 20 }
+];
+
+const st = { O2: V(0, 0), O4: V(11, 0), a: 3, b: 10, c: 8, p: 5, q: 4 };
+let side = 1, theta = Math.PI / 2, cur = null, hist = [], vel = 1;
+let playing = false, dir = -1, rpm = 12, preset = 'cr';
+let cyc = [], ghosts = [], info = null;
+const opt = { trace: true, ghost: true, disc: false, snap: .5, lock: true, target: 11 };
+let view = { x: -3, y: -9, w: 16, h: 12 };
+
+try { const saved = JSON.parse(localStorage.getItem('fourbar-studio') || 'null'); if (saved && saved.st) { Object.assign(st, saved.st); side = saved.side || 1; theta = saved.theta ?? theta; preset = saved.preset || null; dir = saved.dir || -1; Object.assign(opt, saved.opt || {}); } } catch (e) {}
+const remember = () => { try { localStorage.setItem('fourbar-studio', JSON.stringify({ st, side, theta, preset, dir, opt })); } catch (e) {} };
+
+const snapv = v => Math.round(v / opt.snap) * opt.snap;
+const snapP = p => V(r2(snapv(p.x)), r2(snapv(p.y)));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// Settle the pose after any change of shape: keep the assembly side, pull the angle into reach.
+function settle() {
+  const R = reach(st);
+  const ir = inReach(R, theta);
+  if (ir) theta = ir.th;
+  cur = R ? solve(st, theta, side) : null;
+  hist = cur ? [cur, cur] : [];
+  analyse();
+}
+function analyse() {
+  info = classify(st);
+  cyc = cur ? cycle(st, cur, dir) : [];
+  ghosts = cur ? straights(st, cyc) : [];
+  showStatus();
+  showExport();
+  syncInputs();
+  remember();
+}
+
+function step(dt) {
+  if (!cur) return;
+  const R = reach(st); if (!R) return;
+  const w = TAU * rpm / 60 * dt;
+  if (R.full) {
+    theta += dir * w;
+    const pred = hist.length > 1 ? add(hist[1].B, sub(hist[1].B, hist[0].B)) : cur.B;
+    const q = solveNear(st, theta, pred);
+    if (q) { cur = q; side = q.side; hist = [hist[1] || q, q]; }
+  } else {
+    const iv = inReach(R, theta).iv;
+    let t = theta + vel * dir * w;
+    if (t > iv[1] || t < iv[0]) { t = clamp(t, iv[0], iv[1]); vel = -vel; side = -side; }
+    theta = t;
+    const q = solve(st, theta, side); if (q) cur = q;
+  }
+}
+
+// ---------- drawing ----------
+function fitView() {
+  const pts = [st.O2, st.O4];
+  for (const q of (cyc.length ? cyc : [])) pts.push(q.A, q.B, q.P);
+  if (cur) pts.push(cur.A, cur.B, cur.P);
+  else pts.push(add(st.O2, V(st.a, 0)), add(st.O2, V(-st.a, 0)));
+  if (cur && shapeOK(st)) {
+    const m = ground(st).d / st.shape.sig.d, E = partEnds(st, cur);
+    for (const id in st.shape.parts) { const [P1, P2] = E[id], e = mul(sub(P2, P1), 1 / (len(sub(P2, P1)) || 1)), n = rot90(e); for (const path of st.shape.parts[id]) for (const q of path) pts.push(add(P1, add(mul(e, q.x * m), mul(n, q.y * m)))); }
+  }
+  let x0 = Math.min(...pts.map(p => p.x)) - 1.6, x1 = Math.max(...pts.map(p => p.x)) + 1.6;
+  let y0 = Math.min(...pts.map(p => p.y)) - 1.6, y1 = Math.max(...pts.map(p => p.y)) + 1.6;
+  const r = svg.clientWidth && svg.clientHeight ? svg.clientWidth / svg.clientHeight : 4 / 3;
+  let w = x1 - x0, h = y1 - y0;
+  if (w / h > r) { const nh = w / r; y0 -= (nh - h) / 2; h = nh; } else { const nw = h * r; x0 -= (nw - w) / 2; w = nw; }
+  view = { x: x0, y: -(y0 + h), w, h };
+  svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  drawGrid();
+}
+let gridHTML = '';
+function drawGrid() {
+  const px = view.w / (svg.clientWidth || 800);
+  let g = '';
+  for (let x = Math.ceil(view.x); x <= view.x + view.w; x++) g += `<line x1="${x}" y1="${view.y}" x2="${x}" y2="${view.y + view.h}" stroke="var(${x % 5 ? '--grid' : '--grid-b'})" stroke-width="${px}"/>`;
+  for (let y = Math.ceil(view.y); y <= view.y + view.h; y++) g += `<line x1="${view.x}" y1="${y}" x2="${view.x + view.w}" y2="${y}" stroke="var(${y % 5 ? '--grid' : '--grid-b'})" stroke-width="${px}"/>`;
+  gridHTML = g;
+}
+const S = p => `${(+p.x).toFixed(4)},${(-p.y).toFixed(4)}`;
+function draw() {
+  const px = view.w / (svg.clientWidth || 800);
+  const lw = 7 * px, hr = 9 * px, fs = 13 * px;
+  let o = gridHTML;
+  if (opt.trace && cyc.length > 1) o += `<polyline points="${cyc.map(q => S(q.P)).join(' ')}" fill="none" stroke="var(--ink-2)" stroke-width="${1.6 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>`;
+  if (opt.ghost) for (const g of ghosts) {
+    const q = g.q;
+    o += `<polyline points="${S(st.O2)} ${S(q.A)} ${S(q.B)} ${S(st.O4)}" fill="none" stroke="var(${g.kind === 'crit' ? '--warn' : '--ink-3'})" stroke-width="${2 * px}" stroke-dasharray="${2 * px} ${4 * px}" stroke-linecap="round"/>`;
+    o += `<text x="${q.B.x + 10 * px}" y="${-q.B.y - 10 * px}" font-size="${fs * .85}" fill="var(--ink-3)" font-family="var(--sans)">${g.kind === 'crit' ? '臨界' : '拉直'}</text>`;
+  }
+  // ground hatch
+  for (const G of [st.O2, st.O4]) {
+    o += `<path d="M${G.x - 14 * px},${-G.y + 12 * px} h${28 * px}" stroke="var(--ink)" stroke-width="${2 * px}"/>`;
+    for (let i = 0; i < 5; i++) o += `<path d="M${G.x - 12 * px + i * 6 * px},${-G.y + 12 * px} l${-5 * px},${6 * px}" stroke="var(--ink)" stroke-width="${1.2 * px}"/>`;
+    o += `<path d="M${G.x - 9 * px},${-G.y + 12 * px} L${G.x},${-G.y} L${G.x + 9 * px},${-G.y + 12 * px}" fill="none" stroke="var(--ink)" stroke-width="${2 * px}"/>`;
+  }
+  o += `<line x1="${st.O2.x}" y1="${-st.O2.y}" x2="${st.O4.x}" y2="${-st.O4.y}" stroke="var(--ink-3)" stroke-width="${1.4 * px}" stroke-dasharray="${6 * px} ${4 * px}"/>`;
+  if (cur && shapeOK(st)) {
+    const m = ground(st).d / st.shape.sig.d, E = partEnds(st, cur), col = { L1: '--ink-3', L2: '--crank', L3: '--coupler', L4: '--rocker' };
+    for (const id in st.shape.parts) {
+      const [P1, P2] = E[id], e = mul(sub(P2, P1), 1 / (len(sub(P2, P1)) || 1)), n = rot90(e);
+      for (const path of st.shape.parts[id]) o += `<polygon points="${path.map(q => S(add(P1, add(mul(e, q.x * m), mul(n, q.y * m))))).join(' ')}" fill="var(${col[id]})" fill-opacity=".14" stroke="var(${col[id]})" stroke-width="${1.2 * px}" stroke-linejoin="round"/>`;
+    }
+  }
+  if (cur) {
+    const bar = (p, q, col) => `<line x1="${p.x}" y1="${-p.y}" x2="${q.x}" y2="${-q.y}" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>`;
+    if (opt.disc) o += `<circle cx="${st.O2.x}" cy="${-st.O2.y}" r="${st.a + .8}" fill="var(--crank)" fill-opacity=".12" stroke="var(--crank)" stroke-width="${1.5 * px}"/>`;
+    o += `<polygon points="${S(cur.A)} ${S(cur.B)} ${S(cur.P)}" fill="var(--coupler)" fill-opacity=".22" stroke="var(--coupler)" stroke-width="${2 * px}" stroke-linejoin="round"/>`;
+    o += bar(cur.A, cur.B, 'var(--coupler)') + bar(st.O4, cur.B, 'var(--rocker)') + bar(st.O2, cur.A, 'var(--crank)');
+    const mid = (p, q) => V((p.x + q.x) / 2, (p.y + q.y) / 2);
+    const lab = (p, t) => `<text x="${p.x}" y="${-p.y - 9 * px}" font-size="${fs * .9}" text-anchor="middle" fill="var(--ink-2)" font-family="var(--mono)">${t}</text>`;
+    o += lab(mid(st.O2, cur.A), 'L2') + lab(mid(cur.A, cur.B), 'L3') + lab(mid(st.O4, cur.B), 'L4');
+  } else {
+    o += `<circle cx="${st.O2.x}" cy="${-st.O2.y}" r="${st.a}" fill="none" stroke="var(--bad)" stroke-width="${1.5 * px}" stroke-dasharray="${4 * px} ${4 * px}"/>`;
+  }
+  const handles = [['O2', st.O2, 'J1', 'var(--ink)']];
+  handles.push(['O4', st.O4, 'J2', 'var(--ink)']);
+  if (cur) handles.push(['A', cur.A, 'J3', 'var(--crank)'], ['B', cur.B, 'J4', 'var(--rocker)'], ['P', cur.P, 'J5', 'var(--ink)']);
+  for (const [id, p, t, col] of handles) {
+    const isP = id === 'P';
+    o += `<g class="h" data-h="${id}"><circle cx="${p.x}" cy="${-p.y}" r="${hr * 2.4}" fill="transparent"/>`;
+    o += `<circle cx="${p.x}" cy="${-p.y}" r="${isP ? hr * .8 : hr}" fill="${isP ? 'var(--crank)' : 'var(--mat)'}" stroke="${isP ? 'var(--mat)' : col}" stroke-width="${2.4 * px}"/>`;
+    o += `<text x="${p.x + hr * 1.3}" y="${-p.y + hr * 2.3}" font-size="${fs}" fill="var(--ink)" font-family="var(--mono)">${t}</text></g>`;
+  }
+  svg.innerHTML = o;
+}
+
+// ---------- status ----------
+const WORDS = {
+  turn: ['轉得動', 'It turns a full circle'], crit: ['臨界', 'Critical: bars pull straight'],
+  jam: ['只能擺動', 'The crank only swings'], none: ['組不起來', "Can't assemble"]
+};
+const deg = r => Math.round(r * 180 / Math.PI);
+function showStatus() {
+  const k = info.state, box = $('status');
+  box.dataset.k = k;
+  $('sword').innerHTML = `${WORDS[k][0]}<small>${WORDS[k][1]}</small>`;
+  const { d } = ground(st);
+  const names = { a: '曲柄', b: '連桿', c: '搖桿', d: '固定桿' };
+  const L = { a: st.a, b: st.b, c: st.c, d };
+  const order = Object.keys(L).sort((x, y) => L[x] - L[y]);
+  let t = '';
+  if (k === 'turn') t = `最短的是${names[order[0]]}，${fmtcm(info.sl)} &lt; ${fmtcm(info.pq)}，曲柄可以一直轉。`;
+  if (k === 'crit') t = `${fmtcm(info.sl)} = ${fmtcm(info.pq)}，剛好相等。轉到虛線位置時會拉成一直線，紙卡容易卡住或翻面，建議改長或短 0.5 cm。`;
+  if (k === 'jam') t = `曲柄轉到虛線的地方就被拉直的桿擋住，只能來回擺。想讓曲柄整圈轉，最短的那根要當曲柄（或固定桿），而且最短＋最長要小於另外兩根。`;
+  if (k === 'none') t = `連桿和搖桿怎樣都接不到曲柄端。把連桿或搖桿加長，或把兩個固定軸挪近。`;
+  const mins = cyc.length ? Math.min(...cyc.map(q => Math.min(q.mu, Math.PI - q.mu))) : null;
+  if (mins !== null && k !== 'none' && mins < Math.PI / 6) t += ` 最小傳力角只有 ${deg(mins)}°，紙卡會很緊。`;
+  $('stext').innerHTML = t;
+  $('f-type').textContent = NAMES[info.type][0];
+  $('f-type').title = NAMES[info.type][1];
+  $('f-sum').textContent = `${fmtcm(info.sl)} ${info.sl < info.pq - 1e-4 ? '<' : info.sl > info.pq + 1e-4 ? '>' : '='} ${fmtcm(info.pq)}`;
+  $('f-mu').textContent = mins === null ? '—' : deg(mins) + '°';
+  for (const b of document.querySelectorAll('#presets button')) b.setAttribute('aria-pressed', String(b.dataset.k === preset));
+}
+
+// ---------- controls ----------
+$('presets').innerHTML = PRESETS.map(p => `<button type="button" data-k="${p.k}" aria-pressed="false">${p.zh} <span class="unit">${p.en}</span></button>`).join('');
+$('rows').innerHTML = ROWS.map(r => `<div class="row"><label for="n-${r.k}"><i style="background:${r.col}"></i>${r.zh}<small>${r.en}</small></label>
+  <input type="range" id="r-${r.k}" min="${r.min}" max="${r.max}" step="0.1" aria-label="${r.zh}">
+  <input type="number" id="n-${r.k}" min="${r.min}" max="${r.max}" step="0.1" inputmode="decimal"></div>`).join('');
+
+function getVal(k) { return k === 'd' ? ground(st).d : st[k]; }
+function setVal(k, v) {
+  const R = ROWS.find(r => r.k === k);
+  v = r2(clamp(v, R.min, R.max));
+  if (k === 'd') { const { phi } = ground(st); st.O4 = add(st.O2, V(r2(v * Math.cos(phi)), r2(v * Math.sin(phi)))); }
+  else st[k] = v;
+}
+function syncInputs() {
+  for (const r of ROWS) {
+    const v = r2(getVal(r.k));
+    const n = $('n-' + r.k), g = $('r-' + r.k);
+    if (document.activeElement !== n) n.value = v;
+    if (document.activeElement !== g) g.value = v;
+  }
+  const a = ((Math.round(theta * 180 / Math.PI) % 360) + 360) % 360;
+  $('ang').value = a; $('angv').textContent = a + '°';
+}
+for (const r of ROWS) {
+  $('r-' + r.k).addEventListener('input', e => { setVal(r.k, snapv(+e.target.value)); preset = null; settle(); fitIfOut(); draw(); });
+  $('n-' + r.k).addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { setVal(r.k, v); preset = null; settle(); fitView(); draw(); } else syncInputs(); });
+}
+function loadPreset(p) {
+  st.O2 = V(0, 0); st.O4 = V(p.d, 0); Object.assign(st, { a: p.a, b: p.b, c: p.c, p: p.p, q: p.q, shape: null, imp: null });
+  side = p.side; theta = Math.PI * .5; vel = 1; preset = p.k;
+  settle(); fitView(); draw();
+}
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; loadPreset(PRESETS.find(p => p.k === b.dataset.k)); });
+
+function setPlay(on) {
+  playing = on;
+  $('play').innerHTML = on ? '❚❚ 暫停 <small>Pause</small>' : '▶ 播放 <small>Play</small>';
+  if (on) { last = 0; requestAnimationFrame(tick); }
+}
+$('play').addEventListener('click', () => setPlay(!playing));
+function showDir() { $('dir').innerHTML = dir < 0 ? '↻ 順時針 <small>CW</small>' : '↺ 逆時針 <small>CCW</small>'; }
+$('dir').addEventListener('click', () => { dir = -dir; showDir(); analyse(); draw(); });
+$('flip').addEventListener('click', () => { side = -side; settle(); fitIfOut(); draw(); });
+$('fit').addEventListener('click', () => { fitView(); draw(); });
+$('rpm').addEventListener('input', e => { rpm = +e.target.value; $('rpmv').textContent = rpm + ' rpm'; });
+$('ang').addEventListener('input', e => {
+  setPlay(false);
+  let t = +e.target.value * Math.PI / 180;
+  const R = reach(st); const ir = inReach(R, t); if (!ir) return;
+  if (R.full) { const pred = cur ? cur.B : null; const q = pred ? solveNear(st, ir.th, pred) : solve(st, ir.th, side); if (q) { cur = q; side = q.side; } }
+  else { const q = solve(st, ir.th, side); if (q) cur = q; }
+  theta = ir.th; hist = cur ? [cur, cur] : [];
+  $('angv').textContent = e.target.value + '°';
+  cyc = cur ? cycle(st, cur, dir) : []; ghosts = cur ? straights(st, cyc) : [];
+  draw(); remember();
+});
+for (const [id, key] of [['o-trace', 'trace'], ['o-ghost', 'ghost'], ['o-disc', 'disc']]) {
+  $(id).checked = opt[key];
+  $(id).addEventListener('change', e => { opt[key] = e.target.checked; draw(); showExport(); remember(); });
+}
+$('o-lock').checked = opt.lock; $('o-target').value = opt.target;
+$('o-lock').addEventListener('change', e => { opt.lock = e.target.checked; showExport(); remember(); });
+$('o-target').addEventListener('change', e => { const v = parseFloat(e.target.value); if (v >= 2 && v <= 25) opt.target = r2(v); e.target.value = opt.target; showExport(); remember(); });
+$('o-snap').value = String(opt.snap);
+$('o-snap').addEventListener('change', e => { opt.snap = +e.target.value; for (const r of ROWS) { $('r-' + r.k).step = opt.snap; } remember(); });
+
+function fitIfOut() {
+  const pts = [st.O2, st.O4]; for (const q of cyc) pts.push(q.A, q.B, q.P);
+  const out = pts.some(p => p.x < view.x || p.x > view.x + view.w || -p.y < view.y || -p.y > view.y + view.h);
+  if (out) fitView();
+}
+
+// ---------- dragging ----------
+let drag = null;
+function world(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); const q = pt.matrixTransform(m.inverse()); return V(q.x, -q.y); }
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.h'); if (!g) return;
+  e.preventDefault();
+  drag = { id: g.dataset.h, was: playing };
+  setPlay(false);
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const w = world(e), id = drag.id;
+  if (id === 'O2') st.O2 = snapP(w);
+  else if (id === 'O4') st.O4 = snapP(w);
+  else if (id === 'A') { const v = sub(w, st.O2); st.a = r2(clamp(snapv(len(v)), .5, 20)); theta = Math.atan2(v.y, v.x); }
+  else if (id === 'B' && cur) {
+    st.b = r2(clamp(snapv(len(sub(w, cur.A))), .5, 20));
+    st.c = r2(clamp(snapv(len(sub(w, st.O4))), .5, 20));
+    side = Math.sign(cross(sub(st.O4, cur.A), sub(w, cur.A))) || side;
+  } else if (id === 'P' && cur) {
+    const e1 = mul(sub(cur.B, cur.A), 1 / st.b), v = sub(w, cur.A);
+    st.p = r2(clamp(snapv(dot(v, e1)), -10, 25)); st.q = r2(clamp(snapv(dot(v, rot90(e1))), -10, 10));
+  }
+  preset = null;
+  settle(); draw();
+});
+const endDrag = () => { if (!drag) return; const was = drag.was; drag = null; fitIfOut(); draw(); if (was) setPlay(true); };
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+let last = 0;
+function tick(t) {
+  if (!playing) return;
+  const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+  step(dt); syncAngle(); draw();
+  requestAnimationFrame(tick);
+}
+function syncAngle() { const a = ((Math.round(theta * 180 / Math.PI) % 360) + 360) % 360; $('ang').value = a; $('angv').textContent = a + '°'; }
+
+const ro = new ResizeObserver(() => { fitView(); draw(); });
+ro.observe(svg);
+
+// ---------- export ----------
+const dlP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(undefined);
+function say(t) { $('saymsg').textContent = t; }
+async function saveFile(name, data) {
+  const dl = await dlP;
+  if (dl) {
+    try { await dl.save({ filename: name, data }); say(`已存檔：${name} · Saved`); }
+    catch (err) {
+      const c = err && err.code;
+      say(c === 'declined' ? '已取消 · Cancelled' : c === 'rate_limited' ? '稍等一下再按 · Wait a moment and try again' : c === 'host_unavailable' ? '這個 App 不能存檔，請用瀏覽器或電腦開啟 · Open in a browser to save' : '這裡不能下載 · Downloads are not available here');
+    }
+    return;
+  }
+  if (dl === null) { say('這個檢視不能下載檔案 · Downloads are not available in this view'); return; }
+  const blob = data instanceof Blob ? data : new Blob([data], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  say(`已下載：${name} · Downloaded`);
+}
+function infoLine() {
+  const { d } = ground(st);
+  const src = st.imp && st.imp.sig && sameSig(st, st.imp.sig) ? `匯入 ${st.imp.src}　` : '';
+  return src + `設計值 a ${fmtcm(st.a)} · b ${fmtcm(st.b)} · c ${fmtcm(st.c)} · d ${fmtcm(d)} cm　${WORDS[info.state][0]}（${NAMES[info.type][0]}）`;
+}
+function showExport() {
+  const D = scaled(st, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(st, D)), w = checks(D, parts);
+  const custom = parts.filter(p => p.custom).map(p => p.id);
+  $('kline').textContent = `k = ${D.k.toFixed(3)}　L1 ${cm2(D.d)} · L2 ${cm2(D.a)} · L3 ${cm2(D.b)} · L4 ${cm2(D.c)} cm`
+    + (custom.length ? `\n${custom.join('、')} 用 MotionGen 外型` : st.shape ? '\n桿長改過了，零件改用標準長條' : '');
+  $('warns').innerHTML = w.map(t => `<li>${esc(t)}</li>`).join('');
+}
+const fileBase = () => { const { d } = ground(st); return `四連桿_${fmtcm(st.a)}-${fmtcm(st.b)}-${fmtcm(st.c)}-${fmtcm(d)}cm`; };
+
+async function raster(p) {
+  const dpi = 600, px = p.size / 25.4 * dpi;
+  const font = `${p.bold ? 700 : 400} ${px}px ${FONT}`;
+  try { await document.fonts.load(font, p.s); } catch (e) {}
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = font;
+  const m = g.measureText(p.s), pad = 4;
+  const asc = Math.ceil(Math.max(m.actualBoundingBoxAscent || 0, px * .9)) + pad, des = Math.ceil(Math.max(m.actualBoundingBoxDescent || 0, px * .28)) + pad;
+  const w = Math.max(8, Math.ceil(m.width) + pad * 2), h = asc + des;
+  c.width = w; c.height = h; g.font = font; g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
+  g.fillText(p.s, pad, asc);
+  const data = g.getImageData(0, 0, w, h).data, rb = Math.ceil(w / 8), bytes = new Uint8Array(rb * h).fill(255);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 100) bytes[y * rb + (x >> 3)] &= ~(0x80 >> (x & 7));
+  const k = 25.4 / dpi;
+  return { w, h, bytes, wmm: w * k, hmm: h * k, asc: asc * k, pad: pad * k, tw: m.width * k };
+}
+function needPose() { if (!cur) { say('現在組不起來，先調好桿長再下載 · Fix the lengths first'); return false; } return true; }
+$('x-svg').addEventListener('click', () => { if (!needPose()) return; saveFile(fileBase() + '_零件.svg', toSVG(partsPages(st, opt, infoLine()))); });
+$('x-svg2').addEventListener('click', () => { if (!needPose()) return; saveFile(fileBase() + '_運動圖.svg', toSVG([motionPage(st, cyc, ghosts, cur, opt, infoLine())])); });
+$('x-pdf').addEventListener('click', async () => {
+  if (!needPose()) return;
+  say('產生 PDF 中… · Making the PDF…');
+  const pages = [...partsPages(st, opt, infoLine()), motionPage(st, cyc, ghosts, cur, opt, infoLine())];
+  try { const blob = await toPDF(pages, raster); await saveFile(fileBase() + '.pdf', blob); }
+  catch (e) { say('PDF 產生失敗 · Could not make the PDF'); }
+});
+
+// ---------- import ----------
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+let pdfjsP = null, lastImp = null, lastSrc = '', svgSeen = false;
+function sameSig(s, g) { const { d } = ground(s), m = d / g.d; return ['a', 'b', 'c'].every(k => Math.abs(s[k] - g[k] * m) <= 1e-4 * Math.max(1, g[k] * m)); }
+const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('load')); setTimeout(() => rej(new Error('load')), 30000); document.head.appendChild(el); });
+const readText = f => f.text ? f.text() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
+async function pdfText(file) {
+  if (!pdfjsP) pdfjsP = (async () => { await loadScript(PDFJS + 'pdf.min.js'); await loadScript(PDFJS + 'pdf.worker.min.js'); return window.pdfjsLib; })();
+  let lib;
+  try { lib = await pdfjsP; if (!lib) throw 0; } catch (e) { pdfjsP = null; throw new Error('pdfjs'); }
+  const buf = file.arrayBuffer ? await file.arrayBuffer() : await new Response(file).arrayBuffer();
+  const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true }).promise;
+  const out = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    impSay(`讀取 PDF 第 ${i} / ${doc.numPages} 頁… · Reading page ${i}`);
+    const tc = await (await doc.getPage(i)).getTextContent();
+    out.push(tc.items.map(x => x.str).join(' '));
+  }
+  return out.join('\n');
+}
+const impSay = (t, bad) => { $('imp-out').innerHTML = `<p class="${bad ? 'bad' : ''}">${esc(t)}</p>`; };
+const ERR = {
+  'not-motiongen': '這個檔案不像 MotionGen 的 .motiongen 存檔。',
+  'no-tables': '找不到關節表（Joint Information）或桿件表（Link Information）。',
+  pdfjs: '讀 PDF 的程式載不進來（可能是網路擋住了）。可以改用 .motiongen 檔，或把 PDF 裡的表格文字貼到下面。'
+};
+const SVG_ONLY = 'SVG 只有零件外框，沒有孔位和單位，所以沒辦法單獨用來放樣。請一起選 .motiongen 存檔（有外型＋孔位）或 MotionGen 的 PDF（有關節和桿長）。';
+async function readFiles(list) {
+  const fs = [...list]; if (!fs.length) return;
+  const mg = fs.find(f => /\.(motiongen|json)$/i.test(f.name));
+  const pdf = fs.find(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  const txt = fs.find(f => /\.txt$/i.test(f.name));
+  svgSeen = fs.some(f => /\.svg$/i.test(f.name));
+  const main = mg || pdf || txt;
+  if (!main) { impSay(svgSeen ? SVG_ONLY : '請選 .motiongen 或 PDF 檔。', true); $('imp-pick').hidden = true; return; }
+  impSay(`讀取 ${main.name}… · Reading`);
+  try {
+    const imp = mg ? parseMotionGenJSON(await readText(mg)) : pdf ? parseMotionGenText(await pdfText(pdf)) : parseMotionGenText(await readText(txt));
+    applyImport(imp, main.name, null);
+  } catch (e) {
+    impSay(`${main.name}：${ERR[e.message] || '讀不出來，檔案可能壞掉或不是 MotionGen 匯出的。'}`, true);
+  }
+}
+function applyImport(imp, src, pick) {
+  const r = importFourBar(imp, pick);
+  lastImp = imp; lastSrc = src;
+  if (!r.ok) { impSay(`${src}：${r.why}`, true); $('imp-pick').hidden = true; return; }
+  Object.assign(st, r.st, { imp: { src, sig: { a: r.st.a, b: r.st.b, c: r.st.c, d: len(sub(r.st.O4, r.st.O2)) } } });
+  theta = r.theta; side = r.side; vel = 1; preset = null;
+  settle(); fitView(); draw();
+  $('imp-g').innerHTML = r.links.map(l => `<option value="${l.i}"${l.i === r.gi ? ' selected' : ''}>${esc(l.name)}（${esc(l.ends.join('–'))}）</option>`).join('');
+  $('imp-o2').innerHTML = r.g.map(n => `<option value="${esc(n)}"${n === r.o2 ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('imp-pick').hidden = false;
+  const li = [...r.map];
+  li.push(r.shapes.length ? `零件外型：${r.shapes.join('、')} 用 MotionGen 畫的外型，其他畫成標準長條。` : '零件外型：畫成標準長條' + (imp.kind === 'pdf' ? '（PDF 沒有外型；要外型請用 .motiongen 檔）。' : '。'));
+  if (svgSeen && imp.kind === 'pdf') li.push('SVG 沒有孔位，這次沒用到。');
+  if (r.guessed) li.push('檔案裡沒有標馬達，固定桿或曲柄軸是猜的，不對的話請在上面改。');
+  li.push(...r.notes);
+  $('imp-out').innerHTML = `<p><b>已匯入 ${esc(src)}</b>（原單位 ${esc(imp.unit)}）· 狀態：${WORDS[info.state][0]}</p><ul>${li.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+$('imp-btn').addEventListener('click', () => $('imp-file').click());
+$('imp-file').addEventListener('change', e => { readFiles(e.target.files); e.target.value = ''; });
+const ic = $('impcard');
+ic.addEventListener('dragover', e => { e.preventDefault(); ic.classList.add('drop'); });
+ic.addEventListener('dragleave', () => ic.classList.remove('drop'));
+ic.addEventListener('drop', e => { e.preventDefault(); ic.classList.remove('drop'); readFiles(e.dataTransfer.files); });
+$('imp-go').addEventListener('click', () => {
+  const t = $('imp-text').value; svgSeen = false;
+  try { applyImport(parseMotionGenText(t), '貼上的文字', null); } catch (e) { impSay(ERR[e.message] || '讀不出來。', true); }
+});
+const repick = () => { if (lastImp) applyImport(lastImp, lastSrc, { ground: +$('imp-g').value, pivot: $('imp-o2').value }); };
+$('imp-g').addEventListener('change', () => { $('imp-o2').value = ''; repick(); });
+$('imp-o2').addEventListener('change', repick);
+
+// ---------- start ----------
+showDir();
+$('rpmv').textContent = rpm + ' rpm';
+for (const r of ROWS) $('r-' + r.k).step = opt.snap;
+settle();
+if (!cur) { loadPreset(PRESETS[0]); }
+fitView(); draw();
+}
+</script>
+</body>
+</html>
