@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四連桿設計台 · Four-Bar Studio</title>
-<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計，下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
+<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計、上傳自己的 SVG 外型（點兩個孔對齊），下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +119,24 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 .impout b { color: var(--ink); font-weight: 500; }
 .impout ul { margin: 6px 0 0; padding-left: 1.2em; }
 .impout .bad { color: var(--bad); }
+.orows { display: grid; }
+.orow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--rule); }
+.orow:first-child { border-top: 0; }
+.orow.drop { outline: 2px dashed var(--ink-2); outline-offset: 2px; }
+.oname { font-size: 14px; line-height: 1.35; }
+.oname i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 1px; }
+.oname small { display: block; font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+.oname small.on { color: var(--ink-2); }
+.obtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.btn.sm { min-height: 40px; padding: 4px 10px; font-size: 14px; }
+.ovl { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .45); }
+.ovl[hidden] { display: none; }
+.albox { width: min(780px, 100%); max-height: 100%; overflow: auto; background: var(--paper); border: 1px solid var(--ink); padding: 16px; display: grid; gap: 10px; }
+.albox h2 { margin: 0; font: 500 16px/1.4 var(--sans); }
+.alstep { margin: 0; font-size: 14px; color: var(--ink); min-height: 2.8em; }
+.alstep.bad { color: var(--bad); }
+#al-svg { display: block; width: 100%; height: min(58vh, 520px); background: var(--mat); border: 1px solid var(--rule); cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.albtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .saymsg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 
 .text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); padding-block: clamp(24px, 4vw, 44px); border-top: 1px solid var(--rule); margin-top: clamp(28px, 5vw, 56px); }
@@ -197,7 +215,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
           <button class="btn" id="imp-btn" type="button">選擇檔案 <small>.motiongen · PDF</small></button>
           <input type="file" id="imp-file" accept=".motiongen,.json,.pdf,.svg,.txt,application/pdf" multiple hidden>
         </div>
-        <p class="hint">也可以把檔案拖進這一格。.motiongen 存檔最完整：有關節、固定桿和零件外型。PDF 有關節和桿長，零件畫成標準長條。SVG 沒有孔位，不能單獨用。 · Drop files here too.</p>
+        <p class="hint">也可以把檔案拖進這一格。.motiongen 存檔最完整：有關節、固定桿和零件外型。PDF 有關節和桿長，零件畫成標準長條。SVG 外型請到下面「零件外型 SVG」上傳。 · Drop files here too.</p>
         <details><summary>或貼上 PDF 裡的關節表 · Paste the tables</summary>
           <textarea id="imp-text" rows="5" placeholder="Joint Information … J1 3.500 0.000 …"></textarea>
           <button class="btn" id="imp-go" type="button">讀取 <small>Read</small></button>
@@ -207,6 +225,14 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
           <label>曲柄軸（馬達）Crank pivot<select id="imp-o2"></select></label>
         </div>
         <div class="impout" id="imp-out" role="status"></div>
+      </div>
+
+      <div class="card" id="outcard">
+        <h2>零件外型 SVG<span>Part outlines</span></h2>
+        <div class="orows" id="out-rows"></div>
+        <input type="file" id="out-file" accept=".svg,image/svg+xml" hidden>
+        <p class="hint">上傳自己畫的外型 SVG，在圖上點兩個孔的位置，外型就會自動縮放、轉正，貼到那根桿上。之後改桿長，外型會跟著等比例縮放。也可以把 SVG 拖到某一列。 · Upload an SVG outline, click its two holes, and it snaps onto the bar.</p>
+        <p class="saymsg" id="out-msg" role="status"></p>
       </div>
 
       <div class="card">
@@ -289,6 +315,19 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     </div>
   </section>
 </main>
+
+<div class="ovl" id="al" hidden role="dialog" aria-modal="true" aria-labelledby="al-t">
+  <div class="albox">
+    <h2 id="al-t"></h2>
+    <p class="alstep" id="al-step" aria-live="polite"></p>
+    <svg id="al-svg" role="img" aria-label="SVG 外型，點兩個孔的位置"></svg>
+    <div class="albtns">
+      <button class="btn" id="al-redo" type="button">重點 <small>Redo</small></button>
+      <button class="btn" id="al-cancel" type="button">取消 <small>Cancel</small></button>
+      <button class="btn dark" id="al-ok" type="button" disabled>套用 <small>Apply</small></button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -459,10 +498,12 @@ function partList(D, disc, sh) {
     if (raw) {
       const polys = raw.map(path => path.map(q => V(q.x * sh.f, -q.y * sh.f))).filter(q => q.length > 2);
       polys.sort((A, B) => Math.abs(polyArea(B)) - Math.abs(polyArea(A)));
-      if (polys.length && pt.holes.every(h => inPoly(h.p, polys[0]))) { pt.outline = polys[0]; pt.extra = polys.slice(1); pt.custom = true; }
+      const miss = polys.length ? pt.holes.filter(h => !inPoly(h.p, polys[0])).map(h => h.t) : [];
+      // MotionGen outlines that miss a hole fall back to a plain bar; an uploaded SVG stays and is flagged.
+      if (polys.length && (!miss.length || sh.src[pt.id] === 'svg')) { pt.outline = polys[0]; pt.extra = polys.slice(1); pt.custom = sh.src[pt.id]; pt.miss = miss; }
     }
     if (!pt.outline) pt.outline = pt.circle ? null : hullOfCircles(pt.holes.map(h => h.p), R_BAR);
-    const all = pt.circle ? [V(-pt.circle, -pt.circle), V(pt.circle, pt.circle)] : [pt.outline, ...(pt.extra || [])].flat();
+    const all = pt.circle ? [V(-pt.circle, -pt.circle), V(pt.circle, pt.circle)] : [pt.outline, ...(pt.extra || []), pt.holes.map(h => h.p)].flat();
     const xs = all.map(q => q.x), ys = all.map(q => q.y);
     pt.box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
   }
@@ -478,6 +519,7 @@ function checks(D, parts) {
   for (const pt of parts) {
     const w = pt.box.x1 - pt.box.x0, h = pt.box.y1 - pt.box.y0;
     if (w > maxW || h > maxH) out.push(`${pt.id} ${ROLE[pt.id][0]}外形約 ${cm2(w / 10)} × ${cm2(h / 10)} cm，超出 A4 可列印範圍。`);
+    if (pt.miss && pt.miss.length) out.push(`${pt.id} ${ROLE[pt.id][0]}的自訂外型沒有包住 ${pt.miss.join('、')}，剪下來會缺孔；請把外型畫大一點或重新對孔。`);
   }
   return out;
 }
@@ -567,7 +609,7 @@ function partsPages(s, opt, extraInfo) {
       for (const h of pt.holes) P.push(...holePrims(T(h.p), h.t));
       const yb = oy + pt.box.y1;
       P.push({ k: 'rect', x: ox + pt.box.x0 - .5, y: yb + 1, w: Math.max(pt.custom ? 52 : 36, pt.box.x1 - pt.box.x0 + 1), h: 8, fill: 1, w0: 0 });
-      P.push({ k: 'text', s: `${pt.id} ${ROLE[pt.id][0]}${pt.circle ? '（圓盤）' : pt.custom ? '（MotionGen 外型）' : ''}`, x: ox + pt.box.x0, y: yb + 4.4, size: 3.2, bold: true });
+      P.push({ k: 'text', s: `${pt.id} ${ROLE[pt.id][0]}${pt.circle ? '（圓盤）' : pt.custom === 'mg' ? '（MotionGen 外型）' : pt.custom ? '（自訂外型）' : ''}`, x: ox + pt.box.x0, y: yb + 4.4, size: 3.2, bold: true });
       P.push({ k: 'text', s: pt.dist.map(([u, v, L]) => `${u}–${v} 孔距 ${cm2(L)} cm`).join('　'), x: ox + pt.box.x0, y: yb + 8.4, size: 2.8 });
     }
     if (i === 0) P.push(...warnPrims(W, H - BOTTOM - warnH(warns) + 2, warns));
@@ -719,7 +761,12 @@ function shapeOK(s) {
   const { d } = ground(s), m = d / h.sig.d;
   return ['a', 'b', 'c'].every(k => Math.abs(s[k] - h.sig[k] * m) <= 1e-4 * Math.max(1, h.sig[k] * m));
 }
-function shapeFor(s, D) { return shapeOK(s) ? { f: 10 * D.d / s.shape.sig.d, parts: s.shape.parts } : null; }
+function shapeFor(s, D) {
+  const parts = {}, src = {}, L = { L1: D.d, L2: D.a, L3: D.b, L4: D.c }, own = s.outl || {};
+  if (shapeOK(s)) { const f = 10 * D.d / s.shape.sig.d; for (const id in s.shape.parts) { parts[id] = s.shape.parts[id].map(p => p.map(q => mul(q, f))); src[id] = 'mg'; } }
+  for (const id in own) if (L[id] && own[id] && Array.isArray(own[id].paths)) { parts[id] = own[id].paths.map(p => p.map(q => mul(q, 10 * L[id]))); src[id] = 'svg'; }
+  return Object.keys(parts).length ? { f: 1, parts, src } : null;
+}
 // Where each part's holes come from: [first hole, second hole].
 function partEnds(s, q) { return { L1: [s.O2, s.O4], L2: [s.O2, q.A], L3: [q.A, q.B], L4: [s.O4, q.B] }; }
 
@@ -818,6 +865,127 @@ function importFourBar(imp, pick) {
     links: links.map((l, i) => ({ i, name: l.name, ends: mj(l) })), gi, o2, g: [g1, g2]
   };
 }
+// ---------- SVG outlines (pure: path parsing, transforms, grouping, alignment) ----------
+const MI = [1, 0, 0, 1, 0, 0];
+const mmul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+const mapP = (M, p) => V(M[0] * p.x + M[2] * p.y + M[4], M[1] * p.x + M[3] * p.y + M[5]);
+const NUM_RE = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+const nums = s => (String(s || '').match(NUM_RE) || []).map(Number);
+function parseTransform(t) {
+  let M = MI; const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g; let m;
+  while ((m = re.exec(t || ''))) {
+    const a = nums(m[2]); let T = MI;
+    if (m[1] === 'matrix' && a.length === 6) T = a;
+    else if (m[1] === 'translate') T = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
+    else if (m[1] === 'scale') T = [a.length ? a[0] : 1, 0, 0, a.length > 1 ? a[1] : a.length ? a[0] : 1, 0, 0];
+    else if (m[1] === 'rotate') {
+      const r = (a[0] || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+      T = [c, s, -s, c, 0, 0];
+      if (a.length >= 3) T = mmul(mmul([1, 0, 0, 1, a[1], a[2]], T), [1, 0, 0, 1, -a[1], -a[2]]);
+    }
+    else if (m[1] === 'skewX') T = [1, 0, Math.tan((a[0] || 0) * Math.PI / 180), 1, 0, 0];
+    else if (m[1] === 'skewY') T = [1, Math.tan((a[0] || 0) * Math.PI / 180), 0, 1, 0, 0];
+    M = mmul(M, T);
+  }
+  return M;
+}
+// Every subpath of a path's d becomes one closed loop of points (curves and arcs sampled).
+function pathLoops(d) {
+  const s = String(d || ''), loops = [], NR = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y;
+  let i = 0, cmd = null, p = V(0, 0), s0 = V(0, 0), c2 = null, q2 = null, cur = [];
+  const ws = () => { while (i < s.length && /[\s,]/.test(s[i])) i++; };
+  const num = () => { ws(); NR.lastIndex = i; const m = NR.exec(s); if (!m) throw 0; i = NR.lastIndex; return +m[0]; };
+  const flag = () => { ws(); const c = s[i]; if (c !== '0' && c !== '1') throw 0; i++; return +c; };
+  const flush = () => { if (cur.length > 2) loops.push(cur); cur = []; };
+  const to = q => { cur.push(q); p = q; };
+  const N = 16;
+  const cubic = (a, b, e) => { const p0 = p; for (let k = 1; k <= N; k++) { const t = k / N, u = 1 - t; to(V(u * u * u * p0.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * e.x, u * u * u * p0.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * e.y)); } };
+  const quad = (a, e) => { const p0 = p; for (let k = 1; k <= N; k++) { const t = k / N, u = 1 - t; to(V(u * u * p0.x + 2 * u * t * a.x + t * t * e.x, u * u * p0.y + 2 * u * t * a.y + t * t * e.y)); } };
+  const arc = (rx, ry, ph, fa, fs, e) => {
+    const p0 = p; rx = Math.abs(rx); ry = Math.abs(ry);
+    if (!rx || !ry || (p0.x === e.x && p0.y === e.y)) { to(e); return; }
+    const f = ph * Math.PI / 180, cf = Math.cos(f), sf = Math.sin(f);
+    const dx = (p0.x - e.x) / 2, dy = (p0.y - e.y) / 2, x1 = cf * dx + sf * dy, y1 = -sf * dx + cf * dy;
+    let l = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry); if (l > 1) { l = Math.sqrt(l); rx *= l; ry *= l; }
+    const nn = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1, dd = rx * rx * y1 * y1 + ry * ry * x1 * x1;
+    const co = (fa === fs ? -1 : 1) * Math.sqrt(Math.max(0, nn / dd)), cx1 = co * rx * y1 / ry, cy1 = -co * ry * x1 / rx;
+    const cx = cf * cx1 - sf * cy1 + (p0.x + e.x) / 2, cy = sf * cx1 + cf * cy1 + (p0.y + e.y) / 2;
+    const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    const ux = (x1 - cx1) / rx, uy = (y1 - cy1) / ry, t1 = ang(1, 0, ux, uy);
+    let dt = ang(ux, uy, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
+    if (!fs && dt > 0) dt -= TAU; else if (fs && dt < 0) dt += TAU;
+    const n = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 24)));
+    for (let k = 1; k < n; k++) { const t = t1 + dt * k / n, x = rx * Math.cos(t), y = ry * Math.sin(t); to(V(cf * x - sf * y + cx, sf * x + cf * y + cy)); }
+    to(e);
+  };
+  try {
+    while (i < s.length) {
+      ws(); if (i >= s.length) break;
+      if (/[a-zA-Z]/.test(s[i])) {
+        cmd = s[i++];
+        if (cmd === 'Z' || cmd === 'z') { flush(); p = s0; c2 = q2 = null; continue; }
+      } else if (!cmd || cmd === 'Z' || cmd === 'z') break;
+      const rel = cmd !== cmd.toUpperCase(), C = cmd.toUpperCase(), o = rel ? p : V(0, 0);
+      const P = () => { const x = num(), y = num(); return V(o.x + x, o.y + y); };
+      if (C === 'M') { flush(); const q = P(); cur = [q]; p = s0 = q; cmd = rel ? 'l' : 'L'; c2 = q2 = null; }
+      else if (C === 'L') { to(P()); c2 = q2 = null; }
+      else if (C === 'H') { const x = num(); to(V(rel ? p.x + x : x, p.y)); c2 = q2 = null; }
+      else if (C === 'V') { const y = num(); to(V(p.x, rel ? p.y + y : y)); c2 = q2 = null; }
+      else if (C === 'C' || C === 'S') { const a = C === 'C' ? P() : c2 ? V(2 * p.x - c2.x, 2 * p.y - c2.y) : p, b = P(), e = P(); cubic(a, b, e); c2 = b; q2 = null; }
+      else if (C === 'Q' || C === 'T') { const a = C === 'Q' ? P() : q2 ? V(2 * p.x - q2.x, 2 * p.y - q2.y) : p, e = P(); quad(a, e); q2 = a; c2 = null; }
+      else if (C === 'A') { const rx = num(), ry = num(), ph = num(), fa = flag(), fs = flag(), e = P(); arc(rx, ry, ph, fa, fs, e); c2 = q2 = null; }
+      else break;
+    }
+  } catch (e) { /* stop at the first malformed number; keep what was read */ }
+  flush();
+  return loops;
+}
+// Basic shapes as loops; at(name) reads a number attribute.
+function shapeLoops(tag, at) {
+  if (tag === 'path') return null;
+  if (tag === 'rect') { const x = at('x'), y = at('y'), w = at('width'), h = at('height'); return w > 0 && h > 0 ? [[V(x, y), V(x + w, y), V(x + w, y + h), V(x, y + h)]] : []; }
+  if (tag === 'circle' || tag === 'ellipse') {
+    const cx = at('cx'), cy = at('cy'), rx = tag === 'circle' ? at('r') : at('rx'), ry = tag === 'circle' ? at('r') : at('ry');
+    if (!(rx > 0 && ry > 0)) return [];
+    const pts = []; for (let k = 0; k < 64; k++) { const t = k / 64 * TAU; pts.push(V(cx + rx * Math.cos(t), cy + ry * Math.sin(t))); }
+    return [pts];
+  }
+  return [];
+}
+function pointsLoop(str) { const a = nums(str), pts = []; for (let k = 0; k + 1 < a.length; k += 2) pts.push(V(a[k], a[k + 1])); return pts.length > 2 ? [pts] : []; }
+function bboxOf(pts) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of pts) { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; } return { x0, y0, x1, y1 }; }
+// Loops not inside another loop are the outlines to choose from; loops inside one travel with it.
+function groupLoops(loops) {
+  const L = loops.map(pts => ({ pts, area: Math.abs(polyArea(pts)), box: bboxOf(pts), parent: null })).filter(l => l.area > 0).sort((a, b) => b.area - a.area);
+  const inside = (a, b) => a.box.x0 >= b.box.x0 && a.box.x1 <= b.box.x1 && a.box.y0 >= b.box.y0 && a.box.y1 <= b.box.y1 && inPoly(a.pts[0], b.pts);
+  for (let i = 0; i < L.length; i++) for (let j = i - 1; j >= 0; j--) if (L[j].area > L[i].area && inside(L[i], L[j])) { L[i].parent = L[j]; break; }
+  const top = l => { while (l.parent) l = l.parent; return l; };
+  const groups = L.filter(l => !l.parent).map(l => ({ outer: l.pts, box: l.box, area: l.area, extras: [], snaps: [] }));
+  for (const l of L) if (l.parent) {
+    const g = groups[L.filter(x => !x.parent).indexOf(top(l))]; g.extras.push(l.pts);
+    const w = l.box.x1 - l.box.x0, h = l.box.y1 - l.box.y0, G = Math.max(g.box.x1 - g.box.x0, g.box.y1 - g.box.y0);
+    if (Math.max(w, h) < .35 * G && w > 0 && h > 0 && w / h > .5 && w / h < 2) g.snaps.push(V((l.box.x0 + l.box.x1) / 2, (l.box.y0 + l.box.y1) / 2));
+  }
+  return groups;
+}
+// Two clicked holes (SVG units, y down) -> outline in bar units: x along the bar, y to the left, hole distance = 1.
+function alignOutline(g, P1, P2) {
+  const u = q => V(q.x, -q.y), U1 = u(P1), D = sub(u(P2), U1), L = len(D), e = mul(D, 1 / L), n = rot90(e);
+  const f = q => { const r = sub(u(q), U1); return V(dot(r, e) / L, dot(r, n) / L); };
+  const thin = pts => { const out = []; for (const q of pts) { const v = f(q); if (!out.length || len(sub(v, out[out.length - 1])) > 1e-4) out.push(V(+v.x.toFixed(5), +v.y.toFixed(5))); } return out; };
+  return [g.outer, ...g.extras].map(thin).filter(p => p.length > 2);
+}
+// Outlines placed on the bars in world cm, for the stage.
+function worldShapes(s, q) {
+  const out = [], E = partEnds(s, q), own = s.outl || {};
+  const put = (id, paths, m) => {
+    const [P1, P2] = E[id], L = len(sub(P2, P1)) || 1, e = mul(sub(P2, P1), 1 / L), n = rot90(e), k = m == null ? L : m;
+    out.push({ id, paths: paths.map(path => path.map(r => add(P1, add(mul(e, r.x * k), mul(n, r.y * k))))) });
+  };
+  if (shapeOK(s)) { const m = ground(s).d / s.shape.sig.d; for (const id in s.shape.parts) if (!own[id]) put(id, s.shape.parts[id], m); }
+  for (const id in own) if (E[id] && own[id] && Array.isArray(own[id].paths)) put(id, own[id].paths, null);
+  return out;
+}
 // ===== CORE-END =====
 
 // ---------------- page ----------------
@@ -899,10 +1067,7 @@ function fitView() {
   for (const q of (cyc.length ? cyc : [])) pts.push(q.A, q.B, q.P);
   if (cur) pts.push(cur.A, cur.B, cur.P);
   else pts.push(add(st.O2, V(st.a, 0)), add(st.O2, V(-st.a, 0)));
-  if (cur && shapeOK(st)) {
-    const m = ground(st).d / st.shape.sig.d, E = partEnds(st, cur);
-    for (const id in st.shape.parts) { const [P1, P2] = E[id], e = mul(sub(P2, P1), 1 / (len(sub(P2, P1)) || 1)), n = rot90(e); for (const path of st.shape.parts[id]) for (const q of path) pts.push(add(P1, add(mul(e, q.x * m), mul(n, q.y * m)))); }
-  }
+  if (cur) for (const w of worldShapes(st, cur)) for (const path of w.paths) pts.push(...path);
   let x0 = Math.min(...pts.map(p => p.x)) - 1.6, x1 = Math.max(...pts.map(p => p.x)) + 1.6;
   let y0 = Math.min(...pts.map(p => p.y)) - 1.6, y1 = Math.max(...pts.map(p => p.y)) + 1.6;
   const r = svg.clientWidth && svg.clientHeight ? svg.clientWidth / svg.clientHeight : 4 / 3;
@@ -938,12 +1103,9 @@ function draw() {
     o += `<path d="M${G.x - 9 * px},${-G.y + 12 * px} L${G.x},${-G.y} L${G.x + 9 * px},${-G.y + 12 * px}" fill="none" stroke="var(--ink)" stroke-width="${2 * px}"/>`;
   }
   o += `<line x1="${st.O2.x}" y1="${-st.O2.y}" x2="${st.O4.x}" y2="${-st.O4.y}" stroke="var(--ink-3)" stroke-width="${1.4 * px}" stroke-dasharray="${6 * px} ${4 * px}"/>`;
-  if (cur && shapeOK(st)) {
-    const m = ground(st).d / st.shape.sig.d, E = partEnds(st, cur), col = { L1: '--ink-3', L2: '--crank', L3: '--coupler', L4: '--rocker' };
-    for (const id in st.shape.parts) {
-      const [P1, P2] = E[id], e = mul(sub(P2, P1), 1 / (len(sub(P2, P1)) || 1)), n = rot90(e);
-      for (const path of st.shape.parts[id]) o += `<polygon points="${path.map(q => S(add(P1, add(mul(e, q.x * m), mul(n, q.y * m))))).join(' ')}" fill="var(${col[id]})" fill-opacity=".14" stroke="var(${col[id]})" stroke-width="${1.2 * px}" stroke-linejoin="round"/>`;
-    }
+  if (cur) {
+    const col = { L1: '--ink-3', L2: '--crank', L3: '--coupler', L4: '--rocker' };
+    for (const w of worldShapes(st, cur)) o += `<path d="${w.paths.map(path => 'M' + path.map(S).join('L') + 'Z').join('')}" fill="var(${col[w.id]})" fill-opacity=".14" fill-rule="evenodd" stroke="var(${col[w.id]})" stroke-width="${1.2 * px}" stroke-linejoin="round"/>`;
   }
   if (cur) {
     const bar = (p, q, col) => `<line x1="${p.x}" y1="${-p.y}" x2="${q.x}" y2="${-q.y}" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>`;
@@ -1139,9 +1301,13 @@ function infoLine() {
 }
 function showExport() {
   const D = scaled(st, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(st, D)), w = checks(D, parts);
-  const custom = parts.filter(p => p.custom).map(p => p.id);
-  $('kline').textContent = `k = ${D.k.toFixed(3)}　L1 ${cm2(D.d)} · L2 ${cm2(D.a)} · L3 ${cm2(D.b)} · L4 ${cm2(D.c)} cm`
-    + (custom.length ? `\n${custom.join('、')} 用 MotionGen 外型` : st.shape ? '\n桿長改過了，零件改用標準長條' : '');
+  const mg = parts.filter(p => p.custom === 'mg').map(p => p.id), own = parts.filter(p => p.custom === 'svg').map(p => p.id);
+  const lines = [];
+  if (mg.length) lines.push(`${mg.join('、')} 用 MotionGen 外型`);
+  else if (st.shape && !shapeOK(st)) lines.push('桿長改過了，MotionGen 外型改用標準長條');
+  if (own.length) lines.push(`${own.join('、')} 用自訂外型（SVG）`);
+  if (opt.disc && st.outl && st.outl.L2) lines.push('曲柄做成圓盤時，不用 L2 的自訂外型');
+  $('kline').textContent = `k = ${D.k.toFixed(3)}　L1 ${cm2(D.d)} · L2 ${cm2(D.a)} · L3 ${cm2(D.b)} · L4 ${cm2(D.c)} cm` + lines.map(t => '\n' + t).join('');
   $('warns').innerHTML = w.map(t => `<li>${esc(t)}</li>`).join('');
 }
 const fileBase = () => { const { d } = ground(st); return `四連桿_${fmtcm(st.a)}-${fmtcm(st.b)}-${fmtcm(st.c)}-${fmtcm(d)}cm`; };
@@ -1199,7 +1365,7 @@ const ERR = {
   'no-tables': '找不到關節表（Joint Information）或桿件表（Link Information）。',
   pdfjs: '讀 PDF 的程式載不進來（可能是網路擋住了）。可以改用 .motiongen 檔，或把 PDF 裡的表格文字貼到下面。'
 };
-const SVG_ONLY = 'SVG 只有零件外框，沒有孔位和單位，所以沒辦法單獨用來放樣。請一起選 .motiongen 存檔（有外型＋孔位）或 MotionGen 的 PDF（有關節和桿長）。';
+const SVG_ONLY = 'SVG 只有零件外框，沒有關節和桿長，不能用來匯入整組設計。請選 .motiongen 存檔或 MotionGen 的 PDF；SVG 外型可以到下面「零件外型 SVG」上傳到各桿，點兩個孔對齊。';
 async function readFiles(list) {
   const fs = [...list]; if (!fs.length) return;
   const mg = fs.find(f => /\.(motiongen|json)$/i.test(f.name));
@@ -1228,7 +1394,7 @@ function applyImport(imp, src, pick) {
   $('imp-pick').hidden = false;
   const li = [...r.map];
   li.push(r.shapes.length ? `零件外型：${r.shapes.join('、')} 用 MotionGen 畫的外型，其他畫成標準長條。` : '零件外型：畫成標準長條' + (imp.kind === 'pdf' ? '（PDF 沒有外型；要外型請用 .motiongen 檔）。' : '。'));
-  if (svgSeen && imp.kind === 'pdf') li.push('SVG 沒有孔位，這次沒用到。');
+  if (svgSeen && imp.kind === 'pdf') li.push('SVG 沒有孔位，這次沒用到；要用它的外型，請到「零件外型 SVG」上傳。');
   if (r.guessed) li.push('檔案裡沒有標馬達，固定桿或曲柄軸是猜的，不對的話請在上面改。');
   li.push(...r.notes);
   $('imp-out').innerHTML = `<p><b>已匯入 ${esc(src)}</b>（原單位 ${esc(imp.unit)}）· 狀態：${WORDS[info.state][0]}</p><ul>${li.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -1246,6 +1412,145 @@ $('imp-go').addEventListener('click', () => {
 const repick = () => { if (lastImp) applyImport(lastImp, lastSrc, { ground: +$('imp-g').value, pivot: $('imp-o2').value }); };
 $('imp-g').addEventListener('change', () => { $('imp-o2').value = ''; repick(); });
 $('imp-o2').addEventListener('change', repick);
+
+// ---------- SVG outlines: upload, click two holes, apply ----------
+const OUT_ROWS = [['L1', 'J1', 'J2', '--ink-3'], ['L2', 'J1', 'J3', '--crank'], ['L3', 'J3', 'J4', '--coupler'], ['L4', 'J2', 'J4', '--rocker']];
+const outRaw = {};   // parsed SVG per bar, kept only for this visit so 對孔 can reopen it
+let outFor = null, ed = null, edBack = null;
+const outSay = (t, bad) => { const m = $('out-msg'); m.textContent = t; m.style.color = bad ? 'var(--bad)' : ''; };
+function showOutRows() {
+  const own = st.outl || {};
+  $('out-rows').innerHTML = OUT_ROWS.map(([id, h1, h2, c]) => {
+    const o = own[id];
+    return `<div class="orow" data-id="${id}"><div class="oname"><i style="background:var(${c})"></i>${id} ${ROLE[id][0]}<small class="${o ? 'on' : ''}">${h1}–${h2}　${o ? '自訂外型 ' + esc(o.name || 'SVG') : '標準長條'}</small></div>`
+      + `<div class="obtns"><button class="btn sm" type="button" data-act="up">${o ? '換檔' : '上傳'}</button>`
+      + (o && outRaw[id] ? `<button class="btn sm" type="button" data-act="re">對孔</button>` : '')
+      + (o ? `<button class="btn sm" type="button" data-act="rm">移除</button>` : '') + '</div></div>';
+  }).join('');
+}
+function svgLoopsFromText(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'image/svg+xml'), root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('svg-bad');
+  const SKIP = new Set(['defs', 'clippath', 'mask', 'symbol', 'pattern', 'marker', 'style', 'script', 'title', 'desc', 'metadata', 'lineargradient', 'radialgradient', 'filter', 'text', 'foreignobject']);
+  const loops = []; let images = 0;
+  const walk = (el, M) => {
+    for (const c of el.children) {
+      const tag = (c.localName || '').toLowerCase();
+      if (SKIP.has(tag)) continue;
+      if (c.getAttribute('display') === 'none' || /display\s*:\s*none/.test(c.getAttribute('style') || '')) continue;
+      let T = mmul(M, parseTransform(c.getAttribute('transform')));
+      const at = k => parseFloat(c.getAttribute(k)) || 0;
+      if (tag === 'svg') T = mmul(T, [1, 0, 0, 1, at('x'), at('y')]);
+      if (tag === 'g' || tag === 'svg' || tag === 'a' || tag === 'switch') { walk(c, T); continue; }
+      if (tag === 'image') { images++; continue; }
+      const ls = tag === 'path' ? pathLoops(c.getAttribute('d')) : tag === 'polygon' || tag === 'polyline' ? pointsLoop(c.getAttribute('points')) : shapeLoops(tag, at);
+      for (const l of ls || []) if (loops.length < 2000) loops.push(l.map(q => mapP(T, q)));
+    }
+  };
+  walk(root, MI);
+  return { loops, images };
+}
+async function readOutline(file, id) {
+  outSay(`讀取 ${file.name}… · Reading`);
+  let r;
+  try { r = svgLoopsFromText(await readText(file)); } catch (e) { outSay(`${file.name}：讀不出來，請確認是 SVG 檔。`, true); return; }
+  const groups = groupLoops(r.loops);
+  if (!groups.length) { outSay(`${file.name}：找不到封閉的外框線${r.images ? '（裡面只有圖片，請先描成線條）' : ''}。`, true); return; }
+  outSay('');
+  openAlign({ id, name: file.name, groups });
+}
+function openAlign(raw, sel) {
+  ed = { ...raw, sel: raw.groups.length === 1 ? 0 : sel ?? null, pts: [], bad: '' };
+  const all = raw.groups.map(g => g.box), x0 = Math.min(...all.map(b => b.x0)), x1 = Math.max(...all.map(b => b.x1)), y0 = Math.min(...all.map(b => b.y0)), y1 = Math.max(...all.map(b => b.y1));
+  const pad = Math.max(x1 - x0, y1 - y0) * .06 || 1;
+  ed.vb = { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
+  const row = OUT_ROWS.find(r => r[0] === raw.id);
+  $('al-t').textContent = `${raw.id} ${ROLE[raw.id][0]}：${raw.name}`;
+  edBack = document.activeElement;
+  $('al').hidden = false;
+  $('al-svg').setAttribute('viewBox', `${ed.vb.x} ${ed.vb.y} ${ed.vb.w} ${ed.vb.h}`);
+  $('al-svg').setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  ed.holes = [row[1], row[2]];
+  drawAlign();
+  $('al-cancel').focus();
+}
+function closeAlign() { $('al').hidden = true; ed = null; if (edBack && edBack.focus) edBack.focus(); }
+function alPx() { const el = $('al-svg'), w = el.clientWidth || 600, h = el.clientHeight || 400; return Math.max(ed.vb.w / w, ed.vb.h / h); }
+function drawAlign() {
+  const px = alPx(), F = v => (+v).toFixed(3), D = path => 'M' + path.map(q => F(q.x) + ',' + F(q.y)).join('L') + 'Z';
+  let o = '';
+  ed.groups.forEach((g, i) => {
+    const on = ed.sel === i;
+    o += `<path d="${[g.outer, ...g.extras].map(D).join('')}" fill="${on ? 'var(--coupler)' : 'var(--paper)'}" fill-opacity="${on ? .22 : .6}" fill-rule="evenodd" stroke="var(${on ? '--ink' : '--ink-3'})" stroke-width="${(on ? 1.6 : 1.1) * px}" stroke-linejoin="round"/>`;
+  });
+  if (ed.sel != null) for (const q of ed.groups[ed.sel].snaps) o += `<circle cx="${F(q.x)}" cy="${F(q.y)}" r="${F(3 * px)}" fill="none" stroke="var(--ink-2)" stroke-width="${px}"/>`;
+  if (ed.pts.length === 2) o += `<line x1="${F(ed.pts[0].x)}" y1="${F(ed.pts[0].y)}" x2="${F(ed.pts[1].x)}" y2="${F(ed.pts[1].y)}" stroke="var(--crank)" stroke-width="${1.4 * px}" stroke-dasharray="${F(6 * px)} ${F(4 * px)}"/>`;
+  ed.pts.forEach((q, i) => {
+    const r = 9 * px;
+    o += `<circle cx="${F(q.x)}" cy="${F(q.y)}" r="${F(3 * px)}" fill="var(--crank)"/><path d="M${F(q.x - r)},${F(q.y)}H${F(q.x + r)}M${F(q.x)},${F(q.y - r)}V${F(q.y + r)}" stroke="var(--crank)" stroke-width="${1.4 * px}"/>`;
+    o += `<text x="${F(q.x + 8 * px)}" y="${F(q.y - 8 * px)}" font-size="${F(14 * px)}" font-family="var(--sans)" fill="var(--crank)" font-weight="700">${ed.holes[i]}</text>`;
+  });
+  $('al-svg').innerHTML = o;
+  const id = ed.id, Lnow = { L1: ground(st).d, L2: st.a, L3: st.b, L4: st.c }[id];
+  let t;
+  if (ed.sel == null) t = `這個 SVG 有 ${ed.groups.length} 個外型，先點要用在 ${id} 的那一個。`;
+  else if (ed.pts.length === 0) t = `點第一個孔 ${ed.holes[0]} 的位置。畫好的圓孔會自動吸附到中心。`;
+  else if (ed.pts.length === 1) t = `再點第二個孔 ${ed.holes[1]} 的位置。`;
+  else t = `${ed.holes[0]}–${ed.holes[1]} 對好了。套用後孔距是 ${cm2(Lnow)} cm（目前 ${id} 的長度），外型會跟著等比例縮放。`;
+  const st_ = $('al-step'); st_.textContent = ed.bad || t; st_.className = 'alstep' + (ed.bad ? ' bad' : '');
+  $('al-ok').disabled = ed.pts.length !== 2;
+}
+function alClick(q) {
+  if (!ed) return;
+  ed.bad = '';
+  const hit = () => { let best = null; ed.groups.forEach((g, i) => { if (inPoly(q, g.outer) && (best == null || g.area < ed.groups[best].area)) best = i; }); return best; };
+  if (ed.sel == null) { const i = hit(); if (i == null) ed.bad = '請點在某一個外型的裡面。'; else ed.sel = i; drawAlign(); return; }
+  if (ed.pts.length >= 2) return;
+  const g = ed.groups[ed.sel], tol = 14 * alPx();
+  let p = q, best = tol;
+  for (const s of g.snaps) { const d = len(sub(s, q)); if (d < best) { best = d; p = s; } }
+  if (!inPoly(p, g.outer)) ed.bad = '孔要點在外型的裡面。';
+  else if (ed.pts.length && len(sub(p, ed.pts[0])) < Math.max(g.box.x1 - g.box.x0, g.box.y1 - g.box.y0) * .02) ed.bad = '兩個孔太近了，請點另一個孔。';
+  else ed.pts.push(p);
+  drawAlign();
+}
+function applyAlign() {
+  if (!ed || ed.pts.length !== 2) return;
+  const g = ed.groups[ed.sel], id = ed.id;
+  st.outl = { ...(st.outl || {}), [id]: { name: ed.name, paths: alignOutline(g, ed.pts[0], ed.pts[1]) } };
+  outRaw[id] = { id, name: ed.name, groups: ed.groups, sel: ed.sel };
+  closeAlign();
+  analyse(); fitView(); draw(); showOutRows();
+  outSay(`${id} ${ROLE[id][0]} 已套用自訂外型。`);
+}
+$('al-svg').addEventListener('click', e => {
+  if (!ed) return;
+  const el = $('al-svg'), pt = el.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const m = el.getScreenCTM(); if (!m) return;
+  const q = pt.matrixTransform(m.inverse()); alClick(V(q.x, q.y));
+});
+$('al-redo').addEventListener('click', () => { if (!ed) return; ed.pts = []; ed.bad = ''; if (ed.groups.length > 1) ed.sel = null; drawAlign(); });
+$('al-cancel').addEventListener('click', closeAlign);
+$('al-ok').addEventListener('click', applyAlign);
+$('al').addEventListener('keydown', e => { if (e.key === 'Escape') closeAlign(); });
+$('al').addEventListener('click', e => { if (e.target === $('al')) closeAlign(); });
+$('out-rows').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.orow').dataset.id;
+  if (b.dataset.act === 'up') { outFor = id; $('out-file').click(); }
+  else if (b.dataset.act === 're' && outRaw[id]) openAlign(outRaw[id], outRaw[id].sel);
+  else if (b.dataset.act === 'rm') { const o = { ...(st.outl || {}) }; delete o[id]; delete outRaw[id]; st.outl = o; analyse(); fitView(); draw(); showOutRows(); outSay(`${id} 改回標準長條。`); }
+});
+$('out-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && outFor) readOutline(f, outFor); });
+$('out-rows').addEventListener('dragover', e => { const r = e.target.closest('.orow'); if (!r) return; e.preventDefault(); for (const x of $('out-rows').children) x.classList.toggle('drop', x === r); });
+$('out-rows').addEventListener('dragleave', e => { if (!$('out-rows').contains(e.relatedTarget)) for (const x of $('out-rows').children) x.classList.remove('drop'); });
+$('out-rows').addEventListener('drop', e => {
+  const r = e.target.closest('.orow'); if (!r) return; e.preventDefault();
+  for (const x of $('out-rows').children) x.classList.remove('drop');
+  const f = [...(e.dataTransfer.files || [])][0]; if (f) readOutline(f, r.dataset.id);
+});
+if (st.outl && typeof st.outl !== 'object') st.outl = null;
+showOutRows();
 
 // ---------- start ----------
 showDir();
