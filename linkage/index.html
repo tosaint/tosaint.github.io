@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>四連桿設計台 · Four-Bar Studio</title>
-<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計（含單一馬達的多連桿）、上傳自己的 SVG 外型（點兩個孔對齊），下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
+<title>四連桿放樣 · Four-Bar Layout</title>
+<meta name="description" content="四連桿放樣：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計（含單一馬達的多連桿）、上傳自己的 SVG 外型（點兩個孔對齊），下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,6 +160,22 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 .states i { display: block; }
 .states b { font-weight: 500; }
 
+.ex { padding-block: clamp(24px, 4vw, 44px); border-top: 1px solid var(--rule); }
+.ex h2 { margin: 0 0 6px; font: 500 18px/1.4 var(--serif); }
+.ex h2 span { font: 400 13px var(--sans); color: var(--ink-3); margin-left: 6px; }
+.exnote { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
+.excards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.excards > a { display: flex; flex-direction: column; border: 1px solid var(--rule); background: var(--mat); padding: 12px; text-decoration: none; color: inherit; }
+.excards > a:hover { border-color: var(--ink-3); }
+.excards svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: 10px; background: #ece6da; }
+.excards b { font: 500 16px/1.4 var(--serif); letter-spacing: .06em; }
+.excards small { display: block; font: 400 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.excards p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.excards .meta { margin-top: auto; padding-top: 8px; font: 400 11px var(--mono); color: var(--ink-3); }
+.exfall { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+.exfall a { color: var(--ink); }
+@media (max-width: 1000px) { .excards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .excards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .head, .work, .text { grid-template-columns: minmax(0, 1fr); }
   .stagebox { position: static; }
@@ -174,8 +190,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 <main class="wrap">
   <section class="head">
     <div>
-      <h1>四連桿設計台</h1>
-      <p class="en-title">Four-Bar Studio</p>
+      <h1>四連桿放樣</h1>
+      <p class="en-title">Four-Bar Layout</p>
     </div>
     <p class="lede">拖曳樞紐點、輸入桿長，按播放看 J5 畫出的軌跡。確定轉得動以後，下載 1:1 的零件去剪。
       <span>Drag the pivots or type the bar lengths, then press play and watch the coupler point draw its path. When it turns, download the 1:1 parts and cut them out.</span></p>
@@ -328,6 +344,12 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
         <li>If the transmission angle drops under 30°, the card tends to jam: lengthen the rocker or bring the fixed pivots closer.</li>
       </ol>
     </div>
+  </section>
+
+  <section class="ex" id="ex">
+    <h2>範例<span>Examples</span></h2>
+    <p class="exnote" id="ex-note">連桿機構系列的範例，由淺到深排。點卡片看模擬器、小挑戰和 1:1 學習單。 · From the Linkages series, simple to complex.</p>
+    <div class="excards" id="ex-cards"><p class="exfall"><a href="/portfolio/projects/linkage/#examples">到「連桿機構系列」看全部範例 → · See the examples</a></p></div>
   </section>
 </main>
 
@@ -1981,6 +2003,55 @@ $('out-rows').addEventListener('drop', e => {
 });
 if (st.outl && typeof st.outl !== 'object') st.outl = null;
 showOutRows();
+
+// ---------- examples: copied from the Linkages page, so new examples show up here too ----------
+// The page draws its card pictures with script, so it is opened once in a hidden frame and the drawn cards
+// and their picture styles are copied over. If it cannot be reached, the plain link stays.
+(() => {
+  const SRC = '/portfolio/projects/linkage/', box = $('ex-cards');
+  let started = false;
+  const start = () => {
+    if (started || !/^https?:$/.test(location.protocol)) return;
+    started = true;
+    const fr = document.createElement('iframe');
+    fr.src = SRC; fr.title = ''; fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true');
+    fr.style.cssText = 'position:absolute;left:-10000px;top:0;width:1200px;height:900px;border:0;visibility:hidden';
+    const quit = setTimeout(() => fr.remove(), 25000);
+    fr.addEventListener('load', () => {
+      let tries = 0;
+      const grab = () => {
+        let d;
+        try { d = fr.contentDocument; } catch (e) { d = null; }
+        const cards = d ? [...d.querySelectorAll('.cards > a')] : [];
+        const drawn = d && cards.length && cards.filter(a => a.querySelector('svg')).every(a => a.querySelector('svg.plate'));
+        if (!drawn) { if (d && ++tries < 60) setTimeout(grab, 150); else { clearTimeout(quit); fr.remove(); } return; }
+        const css = [];
+        for (const sh of d.styleSheets) {
+          let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+          for (const r of rules) if (r.selectorText && /(^|[\s,>])(svg\.|\.k-|\.s-|\.pl-|\.r-|\.mk)/.test(r.selectorText))
+            css.push(r.selectorText.split(',').map(x => '#ex-cards ' + x.trim()).join(', ') + ' { ' + r.style.cssText + ' }');
+        }
+        const st = document.createElement('style'); st.textContent = css.join('\n'); document.head.appendChild(st);
+        const base = fr.contentWindow.location.href;
+        box.innerHTML = '';
+        for (const a of cards) {
+          const c = document.importNode(a, true);
+          c.href = new URL(a.getAttribute('href') || '', base).href;
+          c.removeAttribute('target');
+          box.appendChild(c);
+        }
+        $('ex-note').textContent = `連桿機構系列的 ${cards.length} 個範例，由淺到深排。點卡片看模擬器、小挑戰和 1:1 學習單。 · ${cards.length} examples from the Linkages series, simple to complex.`;
+        clearTimeout(quit); fr.remove();
+      };
+      grab();
+    });
+    document.body.appendChild(fr);
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '800px 0px' });
+    io.observe($('ex'));
+  } else start();
+})();
 
 // ---------- start ----------
 if (st.multi && (!st.multi.J0 || !st.multi.steps)) st.multi = null;
