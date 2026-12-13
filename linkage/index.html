@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四連桿設計台 · Four-Bar Studio</title>
-<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計、上傳自己的 SVG 外型（點兩個孔對齊），下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
+<meta name="description" content="四連桿設計台：拖曳四根桿、播放曲柄、看軌跡，判斷轉得動、臨界、只能擺動或組不起來；可匯入 MotionGen 設計（含單一馬達的多連桿）、上傳自己的 SVG 外型（點兩個孔對齊），下載 A4 1:1 放樣 PDF 和 SVG。A four-bar linkage designer for a high school mechanism lesson.">
 <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,6 +128,13 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 .oname small { display: block; font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
 .oname small.on { color: var(--ink-2); }
 .obtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.mlist { display: grid; margin-bottom: 4px; }
+.mlist div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
+.mlist div:first-child { border-top: 0; }
+.mlist i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 1px; }
+.mlist small { display: block; font-size: 12px; color: var(--ink-3); }
+.mlist b { font: 400 13px var(--mono); color: var(--ink-2); text-align: right; }
+.btn:disabled { opacity: .4; cursor: default; }
 .btn.sm { min-height: 40px; padding: 4px 10px; font-size: 14px; }
 .ovl { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .45); }
 .ovl[hidden] { display: none; }
@@ -137,6 +144,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 .alstep.bad { color: var(--bad); }
 #al-svg { display: block; width: 100%; height: min(58vh, 520px); background: var(--mat); border: 1px solid var(--rule); cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .albtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.card[hidden], .lock[hidden], .pick[hidden] { display: none; }
 .saymsg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 
 .text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); padding-block: clamp(24px, 4vw, 44px); border-top: 1px solid var(--rule); margin-top: clamp(28px, 5vw, 56px); }
@@ -190,7 +198,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
           <input type="range" id="ang" min="0" max="360" step="1" value="0" aria-label="曲柄角度">
           <span id="angv" class="unit">0°</span></label>
       </div>
-      <p class="hint">可以拖的點：固定軸 J1、J2，曲柄端 J3，搖桿端 J4，畫軌跡的 J5。格線一格 1 cm。 · Drag J1–J5. One grid square is 1 cm.</p>
+      <p class="hint" id="hint">可以拖的點：固定軸 J1、J2，曲柄端 J3，搖桿端 J4，畫軌跡的 J5。格線一格 1 cm。 · Drag J1–J5. One grid square is 1 cm.</p>
     </div>
 
     <div class="panel">
@@ -199,7 +207,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
         <p id="stext"></p>
         <div class="facts">
           <div><b id="f-type">—</b><span>類型 · Type</span></div>
-          <div><b id="f-sum">—</b><span>最短+最長 vs 其他兩根</span></div>
+          <div><b id="f-sum">—</b><span id="f-sum-l">最短+最長 vs 其他兩根</span></div>
           <div><b id="f-mu">—</b><span>最小傳力角 · Min transmission</span></div>
         </div>
       </div>
@@ -215,7 +223,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
           <button class="btn" id="imp-btn" type="button">選擇檔案 <small>.motiongen · PDF</small></button>
           <input type="file" id="imp-file" accept=".motiongen,.json,.pdf,.svg,.txt,application/pdf" multiple hidden>
         </div>
-        <p class="hint">也可以把檔案拖進這一格。.motiongen 存檔最完整：有關節、固定桿和零件外型。PDF 有關節和桿長，零件畫成標準長條。SVG 外型請到下面「零件外型 SVG」上傳。 · Drop files here too.</p>
+        <p class="hint">也可以把檔案拖進這一格。.motiongen 存檔最完整：有關節、固定桿和零件外型。PDF 有關節和桿長，零件畫成標準長條。SVG 外型請到下面「零件外型 SVG」上傳。超過四根桿的多連桿（一個馬達、沒有滑槽）也能匯入，可以播放和下載零件。 · Drop files here too. Multi-link designs with one motor import too.</p>
         <details><summary>或貼上 PDF 裡的關節表 · Paste the tables</summary>
           <textarea id="imp-text" rows="5" placeholder="Joint Information … J1 3.500 0.000 …"></textarea>
           <button class="btn" id="imp-go" type="button">讀取 <small>Read</small></button>
@@ -235,9 +243,16 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
         <p class="saymsg" id="out-msg" role="status"></p>
       </div>
 
-      <div class="card">
+      <div class="card" id="rowscard">
         <h2>桿長<span>Bar lengths (cm)</span></h2>
         <div id="rows"></div>
+      </div>
+
+      <div class="card" id="mcard" hidden>
+        <h2>多連桿<span>Multi-link</span></h2>
+        <div class="mlist" id="mlist"></div>
+        <p class="hint">多連桿可以播放、看軌跡、下載零件。要改尺寸，請在 MotionGen 改好再匯入一次。 · Multi-link designs play and export as imported; change sizes in MotionGen and import again.</p>
+        <button class="btn" id="m-back" type="button">回到四連桿 <small>Back to four-bar</small></button>
       </div>
 
       <div class="card">
@@ -257,7 +272,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 
       <div class="card">
         <h2>下載<span>Download</span></h2>
-        <div class="lock">
+        <div class="lock" id="lockrow">
           <label><input type="checkbox" id="o-lock" checked> 固定桿鎖定成</label>
           <input type="number" id="o-target" min="2" max="25" step="0.5" value="11" inputmode="decimal" aria-label="固定桿長度 cm"> cm
           <span class="unit">其他桿等比例縮放 · scale the rest to match</span>
@@ -494,6 +509,7 @@ function partList(D, disc, sh) {
   parts.push(co);
   parts.push(bar('L4', 'J2', 'J4', D.c));
   for (const pt of parts) {
+    pt.role = ROLE[pt.id][0];
     const raw = !pt.circle && sh && sh.parts[pt.id];
     if (raw) {
       const polys = raw.map(path => path.map(q => V(q.x * sh.f, -q.y * sh.f))).filter(q => q.length > 2);
@@ -575,17 +591,16 @@ function holePrims(c, t) {
   ];
 }
 
-// Lay the parts out flat on the 1 cm grid; returns [{w,h,P}] pages.
-function partsPages(s, opt, extraInfo) {
-  const D = scaled(s, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(s, D));
-  const warns = checks(D, parts);
-  const maxW = Math.max(...parts.map(p => p.box.x1 - p.box.x0));
-  const size = maxW > SIZES.p.w - 2 * MARGIN - 4 ? SIZES.l : SIZES.p, W = size.w, H = size.h;
+// Shelf-pack parts onto pages of W×H mm; each part's first hole lands on a grid point.
+// over = some part does not fit the printable area even on its own page.
+function packParts(parts, W, H, warns, by) {
   const area = { x0: MARGIN, y0: TOP, x1: W - MARGIN, y1: H - BOTTOM - warnH(warns) };
   const CAP = 9.5, GAP = 5;
-  const order = [...parts].sort((a, b) => (b.box.x1 - b.box.x0) - (a.box.x1 - a.box.x0));
+  const bw = p => p.box.x1 - p.box.x0, bh = p => p.box.y1 - p.box.y0;
+  const key = by === 'h' ? bh : by === 'a' ? p => bw(p) * bh(p) : bw;
+  const order = [...parts].sort((a, b) => key(b) - key(a));
   const pages = [];
-  let pg, cx, cy, rowB;
+  let pg, cx, cy, rowB, over = false;
   const newPage = () => { pg = []; pages.push(pg); cx = area.x0 + 3; cy = area.y0 + 3; rowB = cy; };
   newPage();
   for (const pt of order) {
@@ -593,13 +608,26 @@ function partsPages(s, opt, extraInfo) {
     let ox = gx(cx - pt.box.x0), oy = gx(cy - pt.box.y0);
     if (ox + pt.box.x1 > area.x1 - 1 && pg.length) { cx = area.x0 + 3; cy = rowB + GAP; ox = gx(cx - pt.box.x0); oy = gx(cy - pt.box.y0); }
     if (oy + pt.box.y1 + CAP > area.y1 && pg.length) { newPage(); ox = gx(cx - pt.box.x0); oy = gx(cy - pt.box.y0); }
+    if (ox + pt.box.x1 > area.x1 || oy + pt.box.y1 + CAP > area.y1) over = true;
     pg.push({ pt, ox, oy });
     cx = ox + pt.box.x1 + GAP;
     rowB = Math.max(rowB, oy + pt.box.y1 + CAP);
   }
+  return { pages, over };
+}
+// Lay the parts out flat on the 1 cm grid; returns [{w,h,P}] pages.
+function partsPages(s, opt, extraInfo) {
+  const D = scaled(s, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(s, D));
+  const warns = checks(D, parts);
+  const maxW = Math.max(...parts.map(p => p.box.x1 - p.box.x0));
+  const size = maxW > SIZES.p.w - 2 * MARGIN - 4 ? SIZES.l : SIZES.p;
   const kLine = opt.lock ? `固定桿鎖定 ${fmtcm(opt.target)} cm · 縮放倍率 k = ${D.k.toFixed(3)}` : '原尺寸 1:1 · k = 1';
+  return renderParts(packParts(parts, size.w, size.h, warns).pages, size, warns, `四連桿零件 Four-bar parts　${kLine}`, extraInfo);
+}
+function renderParts(pages, size, warns, title, extraInfo) {
+  const W = size.w, H = size.h;
   return pages.map((items, i) => {
-    const P = [...headerPrims(W, `四連桿零件 Four-bar parts　${kLine}` + (pages.length > 1 ? `　(${i + 1}/${pages.length})` : ''), i === 0)];
+    const P = [...headerPrims(W, title + (pages.length > 1 ? `　(${i + 1}/${pages.length})` : ''), i === 0)];
     P.push(...gridPrims(W, MARGIN, TOP, W - MARGIN, H - BOTTOM));
     for (const { pt, ox, oy } of items) {
       const T = q => V(q.x + ox, q.y + oy);
@@ -609,7 +637,7 @@ function partsPages(s, opt, extraInfo) {
       for (const h of pt.holes) P.push(...holePrims(T(h.p), h.t));
       const yb = oy + pt.box.y1;
       P.push({ k: 'rect', x: ox + pt.box.x0 - .5, y: yb + 1, w: Math.max(pt.custom ? 52 : 36, pt.box.x1 - pt.box.x0 + 1), h: 8, fill: 1, w0: 0 });
-      P.push({ k: 'text', s: `${pt.id} ${ROLE[pt.id][0]}${pt.circle ? '（圓盤）' : pt.custom === 'mg' ? '（MotionGen 外型）' : pt.custom ? '（自訂外型）' : ''}`, x: ox + pt.box.x0, y: yb + 4.4, size: 3.2, bold: true });
+      P.push({ k: 'text', s: `${pt.id} ${pt.role}${pt.circle ? '（圓盤）' : pt.custom === 'mg' ? '（MotionGen 外型）' : pt.custom ? '（自訂外型）' : ''}`, x: ox + pt.box.x0, y: yb + 4.4, size: 3.2, bold: true });
       P.push({ k: 'text', s: pt.dist.map(([u, v, L]) => `${u}–${v} 孔距 ${cm2(L)} cm`).join('　'), x: ox + pt.box.x0, y: yb + 8.4, size: 2.8 });
     }
     if (i === 0) P.push(...warnPrims(W, H - BOTTOM - warnH(warns) + 2, warns));
@@ -986,6 +1014,242 @@ function worldShapes(s, q) {
   for (const id in own) if (E[id] && own[id] && Array.isArray(own[id].paths)) put(id, own[id].paths, null);
   return out;
 }
+// ---------- Multi-link: one rotary crank; every other joint is where two bars meet (two circles) ----------
+// Joints are renumbered J1 crank pivot, then the other fixed joints, crank end, then in solving order;
+// points used only to draw a path (on one link only) come last. Links: L1 ground, L2 crank, then solving order.
+function importMulti(imp) {
+  const notes = [], u = UNIT_CM[imp.unit];
+  if (!u) notes.push(`長度單位「${imp.unit}」看不懂，先當成 cm。`);
+  const k = u || 1, J0 = {};
+  for (const n in imp.joints) J0[n] = mul(imp.joints[n], k);
+  if (imp.slots) return { ok: false, why: '這個設計有滑槽或汽缸，目前只能匯入純轉動的連桿。' };
+  const links = imp.links.filter(l => l.joints.length >= 2 && l.joints.every(n => J0[n]));
+  const deg = {}; for (const l of links) for (const n of new Set(l.joints)) deg[n] = (deg[n] || 0) + 1;
+  const a = imp.act;
+  if (!a || !J0[a.at] || !J0[a.to]) return { ok: false, why: '多連桿要先在 MotionGen 裡放一個旋轉馬達（actuator），才知道哪一根是曲柄、從哪裡轉。' };
+  let G = imp.ground != null ? imp.links[imp.ground] : null;
+  if (!G || !links.includes(G) || !G.joints.includes(a.at)) G = links.find(l => l.joints.includes(a.at) && l.joints.includes(a.from));
+  const C = G && links.find(l => l !== G && l.joints.includes(a.at) && l.joints.includes(a.to));
+  if (!G || !C) return { ok: false, why: '找不到馬達所在的固定桿和曲柄。' };
+  // Solving order, worked out once on the names.
+  const known = new Set([...G.joints, ...C.joints]), done = [G, C], plan = [];
+  const kj = l => [...new Set(l.joints)].filter(n => known.has(n));
+  for (let guard = 0; guard < 200 && done.length < links.length; guard++) {
+    const rig = links.find(l => !done.includes(l) && kj(l).length >= 2);
+    if (rig) { const [p, q] = kj(rig); plan.push({ k: 'r', l: rig, a: p, b: q }); rig.joints.forEach(n => known.add(n)); done.push(rig); continue; }
+    let found = null;
+    for (const l1 of links) {
+      if (done.includes(l1) || found) continue;
+      const P = kj(l1)[0]; if (!P) continue;
+      for (const X of l1.joints) {
+        if (known.has(X) || found) continue;
+        for (const l2 of links) {
+          if (l2 === l1 || done.includes(l2) || !l2.joints.includes(X)) continue;
+          const Q = kj(l2).find(n => n !== P);
+          if (Q) { found = { k: 'd', x: X, p: P, q: Q }; break; }
+        }
+      }
+    }
+    if (!found) break;
+    plan.push(found); known.add(found.x);
+  }
+  if (done.length < links.length) return { ok: false, why: '有桿件沒辦法從曲柄一步一步推出位置（可能需要兩個馬達，或結構會卡死），目前不能匯入。' };
+  // New names.
+  const order = [a.at, ...G.joints, a.to, ...C.joints];
+  for (const t of plan) { if (t.k === 'd') order.push(t.x); else order.push(...t.l.joints); }
+  const seen = [...new Set(order)], piv = seen.filter(n => deg[n] >= 2), tr = seen.filter(n => deg[n] < 2);
+  const nm = {}; [...piv, ...tr].forEach((n, i) => { nm[n] = 'J' + (i + 1); });
+  const lorder = [G, C, ...plan.filter(t => t.k === 'r').map(t => t.l)];
+  const M = { J0: {}, deg: {}, links: [], steps: [], fixed: [], crankJ: [], o: nm[a.at], tip: nm[a.to], unit: imp.unit };
+  for (const n in nm) { M.J0[nm[n]] = J0[n]; M.deg[nm[n]] = deg[n]; }
+  M.th0 = Math.atan2(J0[a.to].y - J0[a.at].y, J0[a.to].x - J0[a.at].x);
+  M.fixed = [...new Set(G.joints)].map(n => nm[n]);
+  M.crankJ = [...new Set(C.joints)].filter(n => !G.joints.includes(n)).map(n => nm[n]);
+  const map = [];
+  lorder.forEach((l, i) => {
+    const id = 'L' + (i + 1), role = i === 0 ? '固定桿' : i === 1 ? '曲柄' : '連桿';
+    const js = l.joints.map(n => nm[n]);
+    M.links.push({ id, role, joints: js, f: [nm[l.joints[0]], nm[l.joints[1]]], paths: l.paths && l.paths.length ? l.paths.map(p => p.map(q => mul(q, k))) : null, orig: l.name });
+    map.push(`${id} ${role}（${js.filter(n => M.deg[n] >= 2).join('–')}）= 原 ${l.name}`);
+  });
+  const L0 = (p, q) => len(sub(J0[q], J0[p]));
+  for (const t of plan) {
+    if (t.k === 'd') {
+      const X = J0[t.x], P = J0[t.p], Q = J0[t.q];
+      M.steps.push({ k: 'd', x: nm[t.x], p: nm[t.p], q: nm[t.q], r1: L0(t.p, t.x), r2: L0(t.q, t.x), s: Math.sign(cross(sub(Q, P), sub(X, P))) || 1 });
+    } else {
+      const A = J0[t.a], e = mul(sub(J0[t.b], A), 1 / L0(t.a, t.b)), n = rot90(e);
+      const loc = [...new Set(t.l.joints)].filter(j => j !== t.a && j !== t.b).map(j => { const r = sub(J0[j], A); return [nm[j], dot(r, e), dot(r, n)]; });
+      M.steps.push({ k: 'r', a: nm[t.a], b: nm[t.b], d0: L0(t.a, t.b), loc });
+    }
+  }
+  const nd = M.steps.filter(t => t.k === 'd').length;
+  const shapes = M.links.filter(l => l.paths).map(l => l.id);
+  return { ok: true, M, notes, map, shapes, counts: { links: links.length, piv: piv.length, tr: tr.length, dyads: nd } };
+}
+// Pose for crank angle th. pred: joint → expected point (follow the motion); without it use the imported assembly.
+function mSolve(M, th, pred) {
+  const P = {}, O = M.J0[M.o];
+  for (const n of M.fixed) P[n] = M.J0[n];
+  const c = Math.cos(th - M.th0), s = Math.sin(th - M.th0);
+  for (const n of M.crankJ) { const r = sub(M.J0[n], O); P[n] = add(O, V(r.x * c - r.y * s, r.x * s + r.y * c)); }
+  let mu = Math.PI / 2;
+  for (const t of M.steps) {
+    if (t.k === 'd') {
+      const A = P[t.p], B = P[t.q], v = sub(B, A), r = len(v);
+      if (r < EPS || r > t.r1 + t.r2 + 1e-9 || r < Math.abs(t.r1 - t.r2) - 1e-9) return null;
+      const x = (t.r1 * t.r1 - t.r2 * t.r2 + r * r) / (2 * r), h = Math.sqrt(Math.max(0, t.r1 * t.r1 - x * x));
+      const e = mul(v, 1 / r), base = add(A, mul(e, x)), nn = mul(rot90(e), h), X1 = add(base, nn), X2 = sub(base, nn);
+      const X = pred && pred[t.x] ? (len(sub(X1, pred[t.x])) <= len(sub(X2, pred[t.x])) ? X1 : X2) : (t.s >= 0 ? X1 : X2);
+      P[t.x] = X;
+      const m = Math.acos(clamp(dot(sub(A, X), sub(B, X)) / (t.r1 * t.r2), -1, 1));
+      mu = Math.min(mu, m, Math.PI - m);
+    } else {
+      const A = P[t.a], v = sub(P[t.b], A), r = len(v), tol = 1e-3 * Math.max(1, t.d0);
+      if (Math.abs(r - t.d0) > tol) return null;
+      const e = mul(v, 1 / r), n = rot90(e);
+      for (const [j, uu, vv] of t.loc) {
+        const q = add(A, add(mul(e, uu), mul(n, vv)));
+        if (P[j]) { if (len(sub(P[j], q)) > tol) return null; } else P[j] = q;
+      }
+    }
+  }
+  return { th, P, mu };
+}
+const mExt = (p0, p1) => { const o = {}; for (const n in p1.P) o[n] = add(p1.P[n], sub(p1.P[n], p0.P[n])); return o; };
+// Walk the crank from cur.th to th in small steps so the assembly never jumps.
+function mWalk(M, cur, th) {
+  const n = Math.max(1, Math.ceil(Math.abs(th - cur.th) / (Math.PI / 90)));
+  let p0 = cur, p1 = cur;
+  for (let i = 1; i <= n; i++) { const q = mSolve(M, cur.th + (th - cur.th) * i / n, mExt(p0, p1)); if (!q) return null; p0 = p1; p1 = q; }
+  return p1;
+}
+// One cycle from cur. Full turn: {full:true, poses}. Swinging crank: poses from one limit to the other, lo/hi angles.
+function mCycle(M, cur, dir, N = 720) {
+  const run = sg => {
+    const out = []; let p0 = cur, p1 = cur;
+    for (let i = 1; i <= N; i++) {
+      const th = cur.th + sg * TAU * i / N, q = mSolve(M, th, mExt(p0, p1));
+      if (!q) return { out, ok: false, last: p1, bad: th };
+      out.push(q); p0 = p1; p1 = q;
+    }
+    return { out, ok: true };
+  };
+  const f = run(dir);
+  if (f.ok) return { full: true, poses: [cur, ...f.out] };
+  const edge = r => {
+    let ok = r.last, bad = r.bad;
+    for (let i = 0; i < 30; i++) { const mid = (ok.th + bad) / 2, q = mSolve(M, mid, ok.P); if (q) ok = q; else bad = mid; }
+    return ok;
+  };
+  const b = run(-dir), e1 = edge(f), e2 = edge(b);
+  const poses = [e2, ...b.out.slice().reverse(), cur, ...f.out, e1];
+  return { full: false, poses, lo: Math.min(e1.th, e2.th), hi: Math.max(e1.th, e2.th), ends: [e2, e1] };
+}
+// Outline loops of a link at a pose, in world cm.
+function mOutlines(l, P) {
+  if (!l.paths) return null;
+  const P1 = P[l.f[0]], v = sub(P[l.f[1]], P1), L = len(v); if (L < EPS) return null;
+  const e = mul(v, 1 / L), n = rot90(e);
+  return l.paths.map(path => path.map(q => add(P1, add(mul(e, q.x), mul(n, q.y)))));
+}
+const mPivots = (M, l) => [...new Set(l.joints)].filter(n => M.deg[n] >= 2);
+// Parts at print scale k (printed cm per design cm), in mm, page y down; first hole of each part at (0,0).
+function mPartList(M, k) {
+  return M.links.map(l => {
+    const piv = mPivots(M, l), W = q => mul(q, 10 * k);
+    const holes0 = piv.map(n => ({ t: n, w: W(M.J0[n]) }));
+    let out = mOutlines(l, M.J0); out = out && out.map(p => p.map(W)).filter(p => p.length > 2);
+    if (out && out.length) {
+      out.sort((A, B) => Math.abs(polyArea(B)) - Math.abs(polyArea(A)));
+      if (!holes0.every(h => inPoly(h.w, out[0]))) out = null;
+    } else out = null;
+    // Turn the part so it takes the least room: try each hole-to-hole direction (longest first).
+    const dirs = [];
+    for (let i = 0; i < holes0.length; i++) for (let j = i + 1; j < holes0.length; j++) { const d = sub(holes0[j].w, holes0[i].w); dirs.push({ ang: Math.atan2(d.y, d.x), L: len(d) }); }
+    dirs.sort((x, y) => y.L - x.L);
+    if (out) for (let i = 0; i < 12; i++) dirs.push({ ang: i * Math.PI / 12 });
+    const O = holes0[0].w;
+    const place = ang => { const c = Math.cos(-ang), s = Math.sin(-ang); return q => { const r = sub(q, O); return V(r.x * c - r.y * s, -(r.x * s + r.y * c)); }; };
+    let best = null;
+    for (const d of dirs.length ? dirs : [{ ang: 0 }]) {
+      const T = place(d.ang), holes = holes0.map(h => ({ p: T(h.w), t: h.t }));
+      const outline = out ? out[0].map(T) : hullOfCircles(holes.map(h => h.p), R_BAR);
+      const extra = out ? out.slice(1).map(p => p.map(T)) : [];
+      const all = [outline, ...extra, holes.map(h => h.p)].flat(), xs = all.map(q => q.x), ys = all.map(q => q.y);
+      const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+      const area = (box.x1 - box.x0 + 12) * (box.y1 - box.y0 + 10);
+      if (!best || area < best.area - 1) best = { holes, outline, extra, box, area };
+    }
+    const dist = [];
+    for (let i = 0; i < piv.length; i++) for (let j = i + 1; j < piv.length; j++) dist.push([piv[i], piv[j], len(sub(M.J0[piv[j]], M.J0[piv[i]])) * k]);
+    return { id: l.id, role: l.role, holes: best.holes, outline: best.outline, extra: best.extra, box: best.box, dist, custom: out ? 'mg' : null };
+  });
+}
+function mChecks(parts) {
+  const out = [];
+  for (const pt of parts) for (const [u, v, L] of pt.dist) if (L < 1.2 - 1e-9) out.push(`${pt.id} ${pt.role} ${u}–${v} 孔距只有 ${cm2(L)} cm，小於 1.2 cm，圖釘或鑽孔不好施工。`);
+  return out;
+}
+// Largest scale (never above 1:1) at which every part fits on one A4 sheet, portrait or landscape.
+function mFit(M) {
+  const tryK = k => {
+    const parts = mPartList(M, k), warns = mChecks(parts);
+    let best = null;
+    for (const size of [SIZES.p, SIZES.l]) for (const by of ['w', 'h', 'a']) {
+      if (best) break;
+      const r = packParts(parts, size.w, size.h, warns, by);
+      if (r.pages.length === 1 && !r.over) best = { k, parts, warns, size, items: r.pages[0] };
+    }
+    return best;
+  };
+  const one = tryK(1); if (one) return one;
+  let lo = null, hi = 1, k = .5;
+  for (let i = 0; i < 12 && !lo; i++) { if (tryK(k)) lo = k; else { hi = k; k /= 2; } }
+  if (!lo) return null;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (tryK(m)) lo = m; else hi = m; }
+  let kk = Math.floor(lo * 1000) / 1000, r = null;
+  for (let i = 0; i < 50 && !r; i++, kk = Math.round((kk - .001) * 1000) / 1000) r = kk > 0 ? tryK(kk) : null;
+  return r;
+}
+function mPartsPages(M, fit, extraInfo) {
+  return renderParts([fit.items], fit.size, fit.warns, `多連桿零件 Multi-link parts　${fit.k === 1 ? '原尺寸 1:1 · k = 1' : `縮小到剛好一張 A4 · k = ${fit.k.toFixed(3)}`}`, extraInfo);
+}
+function mMotionPage(M, cyc, ends, cur, k, extraInfo) {
+  const K = k * 10, tr = Object.keys(M.J0).filter(n => M.deg[n] < 2);
+  const pts = [...M.fixed.map(n => M.J0[n])];
+  for (const q of cyc) for (const n in q.P) pts.push(q.P[n]);
+  const xs = pts.map(p => p.x * K), ys = pts.map(p => -p.y * K);
+  const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+  const fitIn = sz => Math.min(1, (sz.w - 2 * MARGIN - 16) / Math.max(1, bw), (sz.h - TOP - BOTTOM - 24) / Math.max(1, bh));
+  const size = fitIn(SIZES.l) > fitIn(SIZES.p) + 1e-9 ? SIZES.l : SIZES.p, W = size.w, H = size.h, f = fitIn(size);
+  const cxm = (Math.min(...xs) + Math.max(...xs)) / 2, cym = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let ox = W / 2 - f * cxm, oy = TOP + 6 + (H - TOP - BOTTOM - 16) / 2 - f * cym;
+  const O = M.J0[M.o];
+  if (f === 1) { ox = Math.round((ox + O.x * K) / 10) * 10 - O.x * K; oy = Math.round((oy - O.y * K) / 10) * 10 + O.y * K; }
+  const Mp = p => V(ox + f * p.x * K, oy - f * p.y * K);
+  const P = [...headerPrims(W, `多連桿運動圖 Motion diagram　${f === 1 ? '1:1，格線一格 1 cm' : `縮小為 ${Math.round(f * 100)}%`}　k = ${k.toFixed(3)}`, false)];
+  if (f === 1) P.push(...gridPrims(W, MARGIN, TOP, W - MARGIN, H - BOTTOM));
+  for (const n of tr) if (cyc.length > 1) P.push({ k: 'poly', pts: cyc.map(q => Mp(q.P[n])), closed: false, w: .5, gray: .15, dash: [1.6, 1] });
+  for (const g of ends || []) for (const l of M.links.slice(1)) { const pv = mPivots(M, l); if (pv.length > 1) P.push({ k: 'poly', pts: pv.map(n => Mp(g.P[n])), closed: pv.length > 2, w: .3, gray: .4, dash: [.6, 1.2] }); }
+  if (cur) {
+    const gp = mPivots(M, M.links[0]);
+    if (gp.length > 1) P.push({ k: 'poly', pts: gp.map(n => Mp(cur.P[n])), closed: gp.length > 2, w: .5, dash: [3, 1.5] });
+    M.links.slice(1).forEach((l, i) => {
+      const pv = mPivots(M, l);
+      if (pv.length > 1) P.push({ k: 'poly', pts: pv.map(n => Mp(cur.P[n])), closed: pv.length > 2, w: i === 0 ? 1.6 : 1, gray: i === 0 ? 0 : .2 });
+      for (const n of [...new Set(l.joints)]) if (M.deg[n] < 2) P.push({ k: 'line', x1: Mp(cur.P[pv[0]]).x, y1: Mp(cur.P[pv[0]]).y, x2: Mp(cur.P[n]).x, y2: Mp(cur.P[n]).y, w: .25, gray: .45 });
+    });
+    for (const n in cur.P) {
+      const c = Mp(cur.P[n]);
+      if (M.deg[n] >= 2) { P.push({ k: 'rect', x: c.x + 1.2, y: c.y - 5.2, w: 6.4, h: 4, fill: 1, w0: 0 }); P.push(...holePrims(c, n)); }
+      else { P.push({ k: 'circle', cx: c.x, cy: c.y, r: .7, w: 0, fill: true, gray: .3 }); P.push({ k: 'text', s: n, x: c.x + 1.4, y: c.y - 1.4, size: 2.4, gray: .3 }); }
+    }
+  }
+  P.push({ k: 'text', s: '粗線＝目前位置（L2 曲柄最粗）　點線＝軌跡點的路徑　細點線＝擺動的兩端', x: MARGIN, y: H - BOTTOM - 2, size: 2.8, gray: .25 });
+  P.push(...footerPrims(W, H, extraInfo));
+  return { w: W, h: H, P };
+}
 // ===== CORE-END =====
 
 // ---------------- page ----------------
@@ -1013,7 +1277,7 @@ const ROWS = [
 const st = { O2: V(0, 0), O4: V(11, 0), a: 3, b: 10, c: 8, p: 5, q: 4 };
 let side = 1, theta = Math.PI / 2, cur = null, hist = [], vel = 1;
 let playing = false, dir = -1, rpm = 12, preset = 'cr';
-let cyc = [], ghosts = [], info = null;
+let cyc = [], ghosts = [], info = null, mInfo = null, mFitC = null;
 const opt = { trace: true, ghost: true, disc: false, snap: .5, lock: true, target: 11 };
 let view = { x: -3, y: -9, w: 16, h: 12 };
 
@@ -1026,6 +1290,13 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 
 // Settle the pose after any change of shape: keep the assembly side, pull the angle into reach.
 function settle() {
+  if (st.multi) {
+    const M = st.multi;
+    cur = mSolve(M, theta, null);
+    if (!cur) { theta = M.th0; cur = mSolve(M, theta, null); }
+    hist = cur ? [cur, cur] : [];
+    analyse(); return;
+  }
   const R = reach(st);
   const ir = inReach(R, theta);
   if (ir) theta = ir.th;
@@ -1034,6 +1305,14 @@ function settle() {
   analyse();
 }
 function analyse() {
+  if (st.multi) {
+    mInfo = cur ? mCycle(st.multi, cur, dir) : null;
+    cyc = mInfo ? mInfo.poses : []; ghosts = [];
+    const mm = cyc.length ? Math.min(...cyc.map(q => q.mu)) : 0;
+    info = { state: !mInfo ? 'none' : !mInfo.full ? 'jam' : mm < Math.PI / 120 ? 'crit' : 'turn', mu: mm };
+    showStatus(); showExport(); syncAngle(); remember();
+    return;
+  }
   info = classify(st);
   cyc = cur ? cycle(st, cur, dir) : [];
   ghosts = cur ? straights(st, cyc) : [];
@@ -1045,6 +1324,23 @@ function analyse() {
 
 function step(dt) {
   if (!cur) return;
+  if (st.multi) {
+    if (!mInfo) return;
+    const w = TAU * rpm / 60 * dt;
+    let bounced = false;
+    if (mInfo.full) theta += dir * w;
+    else {
+      let t = theta + vel * dir * w;
+      if (t > mInfo.hi || t < mInfo.lo) { t = clamp(t, mInfo.lo, mInfo.hi); vel = -vel; bounced = true; }
+      theta = t;
+    }
+    // At a swing limit, head back the way it came so it stays on the same assembly.
+    if (bounced && hist.length > 1) hist = [hist[1], hist[0]];
+    const q = mSolve(st.multi, theta, hist.length > 1 ? mExt(hist[0], hist[1]) : cur.P);
+    if (q) { cur = q; hist = [bounced ? hist[0] : (hist[1] || q), q]; }
+    else if (!mInfo.full) vel = -vel;
+    return;
+  }
   const R = reach(st); if (!R) return;
   const w = TAU * rpm / 60 * dt;
   if (R.full) {
@@ -1062,12 +1358,20 @@ function step(dt) {
 }
 
 // ---------- drawing ----------
+function multiPts() {
+  const M = st.multi, pts = M.fixed.map(n => M.J0[n]);
+  for (const q of cyc) for (const n in q.P) pts.push(q.P[n]);
+  if (cur) { for (const n in cur.P) pts.push(cur.P[n]); for (const l of M.links) for (const path of mOutlines(l, cur.P) || []) pts.push(...path); }
+  return pts;
+}
 function fitView() {
-  const pts = [st.O2, st.O4];
-  for (const q of (cyc.length ? cyc : [])) pts.push(q.A, q.B, q.P);
-  if (cur) pts.push(cur.A, cur.B, cur.P);
-  else pts.push(add(st.O2, V(st.a, 0)), add(st.O2, V(-st.a, 0)));
-  if (cur) for (const w of worldShapes(st, cur)) for (const path of w.paths) pts.push(...path);
+  const pts = st.multi ? multiPts() : [st.O2, st.O4];
+  if (!st.multi) {
+    for (const q of (cyc.length ? cyc : [])) pts.push(q.A, q.B, q.P);
+    if (cur) pts.push(cur.A, cur.B, cur.P);
+    else pts.push(add(st.O2, V(st.a, 0)), add(st.O2, V(-st.a, 0)));
+    if (cur) for (const w of worldShapes(st, cur)) for (const path of w.paths) pts.push(...path);
+  }
   let x0 = Math.min(...pts.map(p => p.x)) - 1.6, x1 = Math.max(...pts.map(p => p.x)) + 1.6;
   let y0 = Math.min(...pts.map(p => p.y)) - 1.6, y1 = Math.max(...pts.map(p => p.y)) + 1.6;
   const r = svg.clientWidth && svg.clientHeight ? svg.clientWidth / svg.clientHeight : 4 / 3;
@@ -1086,7 +1390,49 @@ function drawGrid() {
   gridHTML = g;
 }
 const S = p => `${(+p.x).toFixed(4)},${(-p.y).toFixed(4)}`;
+const MCOL = ['--coupler', '--rocker', '--ok', '--warn', '--ink-2'];
+const mCol = i => i === 0 ? '--ink-3' : i === 1 ? '--crank' : MCOL[(i - 2) % MCOL.length];
+function hatch(G, px) {
+  let o = `<path d="M${G.x - 14 * px},${-G.y + 12 * px} h${28 * px}" stroke="var(--ink)" stroke-width="${2 * px}"/>`;
+  for (let i = 0; i < 5; i++) o += `<path d="M${G.x - 12 * px + i * 6 * px},${-G.y + 12 * px} l${-5 * px},${6 * px}" stroke="var(--ink)" stroke-width="${1.2 * px}"/>`;
+  return o + `<path d="M${G.x - 9 * px},${-G.y + 12 * px} L${G.x},${-G.y} L${G.x + 9 * px},${-G.y + 12 * px}" fill="none" stroke="var(--ink)" stroke-width="${2 * px}"/>`;
+}
+function drawMulti() {
+  const M = st.multi, px = view.w / (svg.clientWidth || 800), lw = 7 * px, hr = 9 * px, fs = 13 * px;
+  const tr = Object.keys(M.J0).filter(n => M.deg[n] < 2), ring = pv => pv.map(n => n).concat(pv.length > 2 ? [pv[0]] : []);
+  let o = gridHTML;
+  if (opt.trace && cyc.length > 1) for (const n of tr) o += `<polyline points="${cyc.map(q => S(q.P[n])).join(' ')}" fill="none" stroke="var(--ink-2)" stroke-width="${1.6 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>`;
+  if (opt.ghost && mInfo && !mInfo.full) for (const g of mInfo.ends) for (const l of M.links.slice(1)) {
+    const pv = mPivots(M, l); if (pv.length < 2) continue;
+    o += `<polyline points="${ring(pv).map(n => S(g.P[n])).join(' ')}" fill="none" stroke="var(--ink-3)" stroke-width="${2 * px}" stroke-dasharray="${2 * px} ${4 * px}" stroke-linecap="round"/>`;
+  }
+  const gp = M.fixed.filter(n => M.deg[n] >= 2);
+  for (const n of gp) o += hatch(M.J0[n], px);
+  if (gp.length > 1) o += `<polyline points="${ring(gp).map(n => S(M.J0[n])).join(' ')}" fill="none" stroke="var(--ink-3)" stroke-width="${1.4 * px}" stroke-dasharray="${6 * px} ${4 * px}"/>`;
+  if (cur) {
+    M.links.forEach((l, i) => {
+      const w = mOutlines(l, cur.P); if (!w || i === 0) return;
+      o += `<path d="${w.map(path => 'M' + path.map(S).join('L') + 'Z').join('')}" fill="var(${mCol(i)})" fill-opacity=".14" fill-rule="evenodd" stroke="var(${mCol(i)})" stroke-width="${1.2 * px}" stroke-linejoin="round"/>`;
+    });
+    const order = M.links.map((l, i) => i).slice(2).concat([1]);
+    for (const i of order) {
+      const l = M.links[i], pv = mPivots(M, l), c = `var(${mCol(i)})`;
+      for (const n of new Set(l.joints)) if (M.deg[n] < 2) o += `<line x1="${cur.P[pv[0]].x}" y1="${-cur.P[pv[0]].y}" x2="${cur.P[n].x}" y2="${-cur.P[n].y}" stroke="${c}" stroke-width="${1.4 * px}"/>`;
+      if (pv.length > 2) o += `<polygon points="${pv.map(n => S(cur.P[n])).join(' ')}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="${lw * .8}" stroke-linejoin="round"/>`;
+      else o += `<line x1="${cur.P[pv[0]].x}" y1="${-cur.P[pv[0]].y}" x2="${cur.P[pv[1]].x}" y2="${-cur.P[pv[1]].y}" stroke="${c}" stroke-width="${lw}" stroke-linecap="round"/>`;
+      const m = pv.reduce((a, n) => add(a, mul(cur.P[n], 1 / pv.length)), V(0, 0));
+      o += `<text x="${m.x}" y="${-m.y - 9 * px}" font-size="${fs * .9}" text-anchor="middle" fill="var(--ink-2)" font-family="var(--mono)">${l.id}</text>`;
+    }
+    for (const n in cur.P) {
+      const p = cur.P[n], pv = M.deg[n] >= 2, fixed = M.fixed.includes(n);
+      o += `<circle cx="${p.x}" cy="${-p.y}" r="${pv ? hr : hr * .6}" fill="${pv ? 'var(--mat)' : 'var(--crank)'}" stroke="${pv ? (fixed ? 'var(--ink)' : 'var(--ink-2)') : 'var(--mat)'}" stroke-width="${2.4 * px}"/>`;
+      o += `<text x="${p.x + hr * 1.3}" y="${-p.y + hr * 2.3}" font-size="${fs * (pv ? 1 : .85)}" fill="var(${pv ? '--ink' : '--ink-2'})" font-family="var(--mono)">${n}</text>`;
+    }
+  }
+  svg.innerHTML = o;
+}
 function draw() {
+  if (st.multi) return drawMulti();
   const px = view.w / (svg.clientWidth || 800);
   const lw = 7 * px, hr = 9 * px, fs = 13 * px;
   let o = gridHTML;
@@ -1137,6 +1483,7 @@ const WORDS = {
 };
 const deg = r => Math.round(r * 180 / Math.PI);
 function showStatus() {
+  if (st.multi) return showStatusMulti();
   const k = info.state, box = $('status');
   box.dataset.k = k;
   $('sword').innerHTML = `${WORDS[k][0]}<small>${WORDS[k][1]}</small>`;
@@ -1158,6 +1505,39 @@ function showStatus() {
   $('f-mu').textContent = mins === null ? '—' : deg(mins) + '°';
   for (const b of document.querySelectorAll('#presets button')) b.setAttribute('aria-pressed', String(b.dataset.k === preset));
 }
+
+function showStatusMulti() {
+  const k = info.state, box = $('status'), c = st.multi.counts || {};
+  box.dataset.k = k;
+  $('sword').innerHTML = `${WORDS[k][0]}<small>${WORDS[k][1]}</small>`;
+  let t = '';
+  if (k === 'turn') t = `${c.links} 根桿的多連桿：曲柄 L2 帶動 ${c.dyads} 組「兩根桿接到同一點」，每一組都接得上，曲柄可以一直轉。`;
+  if (k === 'crit') t = '曲柄轉一圈時，有一組桿會拉成一直線，紙卡容易卡住或翻到另一種組法。建議在 MotionGen 把那組桿改長或改短一點。';
+  if (k === 'jam') t = '曲柄轉到虛線的地方，有一組桿被拉直擋住，只能來回擺。';
+  if (k === 'none') t = '這個角度組不起來。';
+  if (k !== 'none' && info.mu < Math.PI / 6) t += ` 最小傳力角只有 ${deg(info.mu)}°，紙卡會很緊。`;
+  $('stext').innerHTML = t;
+  $('f-type').textContent = '多連桿'; $('f-type').title = 'Multi-link';
+  $('f-sum').textContent = `${c.links} / ${c.piv}`;
+  $('f-mu').textContent = k === 'none' ? '—' : deg(info.mu) + '°';
+  for (const b of document.querySelectorAll('#presets button')) b.setAttribute('aria-pressed', 'false');
+}
+const HINT0 = $('hint').textContent;
+function setMode() {
+  const m = !!st.multi;
+  $('rowscard').hidden = m; $('outcard').hidden = m; $('mcard').hidden = !m; $('lockrow').hidden = m;
+  $('flip').disabled = m; $('o-disc').disabled = m;
+  $('hint').textContent = m ? '多連桿模式：J1 是馬達軸，按播放看各點的軌跡；拖曳和改桿長請回 MotionGen。格線一格 1 cm。 · Multi-link: J1 is the motor axle. One grid square is 1 cm.' : HINT0;
+  $('f-sum-l').textContent = m ? '桿數 / 樞紐 · Links / pivots' : '最短+最長 vs 其他兩根';
+  if (!m) return;
+  const M = st.multi;
+  $('mlist').innerHTML = M.links.map((l, i) => {
+    const pv = mPivots(M, l), d = [], trs = [...new Set(l.joints)].filter(n => M.deg[n] < 2);
+    for (let a = 0; a < pv.length; a++) for (let b = a + 1; b < pv.length; b++) d.push(cm2(len(sub(M.J0[pv[b]], M.J0[pv[a]]))));
+    return `<div><span><i style="background:var(${mCol(i)})"></i>${l.id} ${l.role}<small>${pv.join('–')}${trs.length ? '　軌跡點 ' + trs.join('、') : ''}${l.paths ? '　MotionGen 外型' : ''}</small></span><b title="原尺寸孔距 · imported hole spacing">${d.join(' / ')} cm</b></div>`;
+  }).join('');
+}
+$('m-back').addEventListener('click', () => loadPreset(PRESETS[0]));
 
 // ---------- controls ----------
 $('presets').innerHTML = PRESETS.map(p => `<button type="button" data-k="${p.k}" aria-pressed="false">${p.zh} <span class="unit">${p.en}</span></button>`).join('');
@@ -1187,7 +1567,8 @@ for (const r of ROWS) {
   $('n-' + r.k).addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { setVal(r.k, v); preset = null; settle(); fitView(); draw(); } else syncInputs(); });
 }
 function loadPreset(p) {
-  st.O2 = V(0, 0); st.O4 = V(p.d, 0); Object.assign(st, { a: p.a, b: p.b, c: p.c, p: p.p, q: p.q, shape: null, imp: null });
+  st.O2 = V(0, 0); st.O4 = V(p.d, 0); Object.assign(st, { a: p.a, b: p.b, c: p.c, p: p.p, q: p.q, shape: null, imp: null, multi: null });
+  mInfo = null; setMode();
   side = p.side; theta = Math.PI * .5; vel = 1; preset = p.k;
   settle(); fitView(); draw();
 }
@@ -1201,12 +1582,20 @@ function setPlay(on) {
 $('play').addEventListener('click', () => setPlay(!playing));
 function showDir() { $('dir').innerHTML = dir < 0 ? '↻ 順時針 <small>CW</small>' : '↺ 逆時針 <small>CCW</small>'; }
 $('dir').addEventListener('click', () => { dir = -dir; showDir(); analyse(); draw(); });
-$('flip').addEventListener('click', () => { side = -side; settle(); fitIfOut(); draw(); });
+$('flip').addEventListener('click', () => { if (st.multi) return; side = -side; settle(); fitIfOut(); draw(); });
 $('fit').addEventListener('click', () => { fitView(); draw(); });
 $('rpm').addEventListener('input', e => { rpm = +e.target.value; $('rpmv').textContent = rpm + ' rpm'; });
 $('ang').addEventListener('input', e => {
   setPlay(false);
   let t = +e.target.value * Math.PI / 180;
+  if (st.multi) {
+    if (!cur || !mInfo) return;
+    t += TAU * Math.round((cur.th - t) / TAU);
+    if (!mInfo.full) t = clamp(t, mInfo.lo, mInfo.hi);
+    const q = mWalk(st.multi, cur, t); if (q) { cur = q; theta = t; hist = [q, q]; }
+    $('angv').textContent = e.target.value + '°';
+    draw(); remember(); return;
+  }
   const R = reach(st); const ir = inReach(R, t); if (!ir) return;
   if (R.full) { const pred = cur ? cur.B : null; const q = pred ? solveNear(st, ir.th, pred) : solve(st, ir.th, side); if (q) { cur = q; side = q.side; } }
   else { const q = solve(st, ir.th, side); if (q) cur = q; }
@@ -1226,7 +1615,7 @@ $('o-snap').value = String(opt.snap);
 $('o-snap').addEventListener('change', e => { opt.snap = +e.target.value; for (const r of ROWS) { $('r-' + r.k).step = opt.snap; } remember(); });
 
 function fitIfOut() {
-  const pts = [st.O2, st.O4]; for (const q of cyc) pts.push(q.A, q.B, q.P);
+  const pts = st.multi ? multiPts() : [st.O2, st.O4]; if (!st.multi) for (const q of cyc) pts.push(q.A, q.B, q.P);
   const out = pts.some(p => p.x < view.x || p.x > view.x + view.w || -p.y < view.y || -p.y > view.y + view.h);
   if (out) fitView();
 }
@@ -1294,12 +1683,26 @@ async function saveFile(name, data) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   say(`已下載：${name} · Downloaded`);
 }
+function multiFit() {
+  if (!mFitC || mFitC.M !== st.multi) mFitC = { M: st.multi, fit: mFit(st.multi) };
+  return mFitC.fit;
+}
 function infoLine() {
+  if (st.multi) return `匯入 ${st.multi.src || ''}　多連桿 ${(st.multi.counts || {}).links || st.multi.links.length} 根桿　${WORDS[info.state][0]}`;
   const { d } = ground(st);
   const src = st.imp && st.imp.sig && sameSig(st, st.imp.sig) ? `匯入 ${st.imp.src}　` : '';
   return src + `設計值 a ${fmtcm(st.a)} · b ${fmtcm(st.b)} · c ${fmtcm(st.c)} · d ${fmtcm(d)} cm　${WORDS[info.state][0]}（${NAMES[info.type][0]}）`;
 }
 function showExport() {
+  if (st.multi) {
+    const f = multiFit();
+    if (!f) { $('kline').textContent = '零件太大，縮到很小也排不進一張 A4。'; $('warns').innerHTML = ''; return; }
+    const mg = f.parts.filter(p => p.custom === 'mg').map(p => p.id);
+    const sorted = [...f.parts].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+    $('kline').textContent = (f.k === 1 ? `原尺寸 1:1 就排得進一張 A4（${f.size === SIZES.l ? '橫式' : '直式'}）· k = 1\n` : `自動縮小到剛好一張 A4（${f.size === SIZES.l ? '橫式' : '直式'}）· k = ${f.k.toFixed(3)}\n`) + sorted.map(p => `${p.id} ${p.dist.map(d => cm2(d[2])).join('/')}`).join(' · ') + ' cm' + (mg.length ? `\n${mg.join('、')} 用 MotionGen 外型` : '');
+    $('warns').innerHTML = f.warns.map(t => `<li>${esc(t)}</li>`).join('');
+    return;
+  }
   const D = scaled(st, opt.lock ? opt.target : 0), parts = partList(D, opt.disc, shapeFor(st, D)), w = checks(D, parts);
   const mg = parts.filter(p => p.custom === 'mg').map(p => p.id), own = parts.filter(p => p.custom === 'svg').map(p => p.id);
   const lines = [];
@@ -1310,7 +1713,9 @@ function showExport() {
   $('kline').textContent = `k = ${D.k.toFixed(3)}　L1 ${cm2(D.d)} · L2 ${cm2(D.a)} · L3 ${cm2(D.b)} · L4 ${cm2(D.c)} cm` + lines.map(t => '\n' + t).join('');
   $('warns').innerHTML = w.map(t => `<li>${esc(t)}</li>`).join('');
 }
-const fileBase = () => { const { d } = ground(st); return `四連桿_${fmtcm(st.a)}-${fmtcm(st.b)}-${fmtcm(st.c)}-${fmtcm(d)}cm`; };
+const fileBase = () => {
+  if (st.multi) { const b = String(st.multi.src || '').replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim(); return '多連桿_' + (b || 'design'); }
+  const { d } = ground(st); return `四連桿_${fmtcm(st.a)}-${fmtcm(st.b)}-${fmtcm(st.c)}-${fmtcm(d)}cm`; };
 
 async function raster(p) {
   const dpi = 600, px = p.size / 25.4 * dpi;
@@ -1329,12 +1734,18 @@ async function raster(p) {
   return { w, h, bytes, wmm: w * k, hmm: h * k, asc: asc * k, pad: pad * k, tw: m.width * k };
 }
 function needPose() { if (!cur) { say('現在組不起來，先調好桿長再下載 · Fix the lengths first'); return false; } return true; }
-$('x-svg').addEventListener('click', () => { if (!needPose()) return; saveFile(fileBase() + '_零件.svg', toSVG(partsPages(st, opt, infoLine()))); });
-$('x-svg2').addEventListener('click', () => { if (!needPose()) return; saveFile(fileBase() + '_運動圖.svg', toSVG([motionPage(st, cyc, ghosts, cur, opt, infoLine())])); });
+const multiPages = () => {
+  const f = multiFit(); if (!f) { say('零件排不進一張 A4 · The parts do not fit one A4'); return null; }
+  return { parts: mPartsPages(st.multi, f, infoLine()), motion: mMotionPage(st.multi, cyc, mInfo && !mInfo.full ? mInfo.ends : null, cur, f.k, infoLine()) };
+};
+$('x-svg').addEventListener('click', () => { if (!needPose()) return; if (st.multi) { const m = multiPages(); if (m) saveFile(fileBase() + '_零件.svg', toSVG(m.parts)); return; } saveFile(fileBase() + '_零件.svg', toSVG(partsPages(st, opt, infoLine()))); });
+$('x-svg2').addEventListener('click', () => { if (!needPose()) return; if (st.multi) { const m = multiPages(); if (m) saveFile(fileBase() + '_運動圖.svg', toSVG([m.motion])); return; } saveFile(fileBase() + '_運動圖.svg', toSVG([motionPage(st, cyc, ghosts, cur, opt, infoLine())])); });
 $('x-pdf').addEventListener('click', async () => {
   if (!needPose()) return;
+  let pages;
+  if (st.multi) { const m = multiPages(); if (!m) return; pages = [...m.parts, m.motion]; }
+  else pages = [...partsPages(st, opt, infoLine()), motionPage(st, cyc, ghosts, cur, opt, infoLine())];
   say('產生 PDF 中… · Making the PDF…');
-  const pages = [...partsPages(st, opt, infoLine()), motionPage(st, cyc, ghosts, cur, opt, infoLine())];
   try { const blob = await toPDF(pages, raster); await saveFile(fileBase() + '.pdf', blob); }
   catch (e) { say('PDF 產生失敗 · Could not make the PDF'); }
 });
@@ -1382,9 +1793,28 @@ async function readFiles(list) {
     impSay(`${main.name}：${ERR[e.message] || '讀不出來，檔案可能壞掉或不是 MotionGen 匯出的。'}`, true);
   }
 }
+function applyMulti(m, imp, src) {
+  st.multi = Object.assign(m.M, { src, counts: m.counts });
+  st.shape = null; st.imp = null;
+  theta = m.M.th0; vel = 1; preset = null; mFitC = null;
+  setMode(); settle(); fitView(); draw();
+  $('imp-pick').hidden = true;
+  const li = [`${m.counts.links} 根桿、${m.counts.piv} 個樞紐、${m.counts.tr} 個軌跡點，用多連桿模式匯入。重新編號：J1 是馬達軸，L1 固定桿，L2 曲柄。`, ...m.map];
+  li.push(m.shapes.length ? `零件外型：${m.shapes.join('、')} 用 MotionGen 畫的外型，其他畫成標準長條。` : '零件外型：畫成標準長條' + (imp.kind === 'pdf' ? '（PDF 沒有外型；要外型請用 .motiongen 檔）。' : '。'));
+  li.push('零件只打樞紐孔，只用來畫軌跡的點（腳尖、頭）不打孔。');
+  li.push('下載時，零件放不進一張 A4 就自動等比例縮小到剛好放得下（不會放大）；縮放倍率 k 寫在下載區和紙上。');
+  li.push(...m.notes);
+  $('imp-out').innerHTML = `<p><b>已匯入 ${esc(src)}</b>（原單位 ${esc(imp.unit)}）· 多連桿 · 狀態：${WORDS[info.state][0]}</p><ul>${li.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
 function applyImport(imp, src, pick) {
-  const r = importFourBar(imp, pick);
+  let r = importFourBar(imp, pick);
   lastImp = imp; lastSrc = src;
+  if (!r.ok && !pick) {
+    const m = importMulti(imp);
+    if (m.ok) { applyMulti(m, imp, src); return; }
+    if (imp.links.length !== 4) r = m;
+  }
+  if (r.ok) { st.multi = null; mInfo = null; setMode(); }
   if (!r.ok) { impSay(`${src}：${r.why}`, true); $('imp-pick').hidden = true; return; }
   Object.assign(st, r.st, { imp: { src, sig: { a: r.st.a, b: r.st.b, c: r.st.c, d: len(sub(r.st.O4, r.st.O2)) } } });
   theta = r.theta; side = r.side; vel = 1; preset = null;
@@ -1553,6 +1983,8 @@ if (st.outl && typeof st.outl !== 'object') st.outl = null;
 showOutRows();
 
 // ---------- start ----------
+if (st.multi && (!st.multi.J0 || !st.multi.steps)) st.multi = null;
+setMode();
 showDir();
 $('rpmv').textContent = rpm + ' rpm';
 for (const r of ROWS) $('r-' + r.k).step = opt.snap;
