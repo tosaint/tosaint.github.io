@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>nav a.shelf{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 2px;margin-right:6px;border-right:1px solid currentColor;border-radius:0;background:none!important;color:inherit;opacity:.8;text-decoration:none;font:400 13px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}nav a.shelf:hover{opacity:1}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>運作原理 How It Works 中英對照樣本</title>
+<meta name="claude:search" content="Archibald Williams《How It Works》（運作原理）中英對照電子書樣本。逐段全譯，英文為原書原文，原書插圖附中文圖說與編按；第一章「蒸汽機」完整，附單字挑戰與閱讀測驗。附導讀、全書二十章目錄，其餘各章製作中。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141412);--ink:light-dark(#2b2a27,#e8e5de);--mute:light-dark(#6f6b63,#9a968d);--line:light-dark(#d9d5cc,#2c2b28);--note:light-dark(#ebe8e1,#1b1a18);--red:light-dark(#55524b,#b9b4a9);--soot:var(--bg);--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:"IBM Plex Sans","Noto Sans TC","PingFang TC",sans-serif;--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] .im img.la{filter:invert(1);mix-blend-mode:screen}:root[data-theme=light] .im img.la{filter:none;mix-blend-mode:multiply}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
+a{color:inherit}
+.sans{font-family:var(--sans)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--mute);display:flex;align-items:center;gap:4px;padding:0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:0;flex:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:12px 9px;white-space:nowrap;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono);letter-spacing:.12em;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+nav a.soon{opacity:.55}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+nav .fs{display:flex;gap:2px;flex:none}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);min-width:40px;height:30px;font:400 12px var(--mono);letter-spacing:.08em;cursor:pointer}
+nav button:hover{color:var(--ink);border-color:var(--mute)}
+#bar{position:fixed;top:0;left:0;height:1px;background:var(--ink);width:0;z-index:6}
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,56px);padding:clamp(28px,5vw,72px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.cover figure{margin:0}
+.cover figure img{width:100%;height:auto;display:block}
+.cover figcaption{font:400 11px/1.6 var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:8px}
+.cover h1{font-weight:300;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 6px;letter-spacing:.32em}
+.cover .en{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 22px}
+.cover p{margin:0 0 10px;color:var(--mute);max-width:34em}
+.cover .go{display:inline-flex;align-items:center;margin-top:16px;color:var(--ink);text-decoration:none;padding:12px 22px;border:1px solid var(--ink);font:400 13px var(--mono);letter-spacing:.12em;min-height:44px}
+.cover .go:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.cover{grid-template-columns:minmax(0,1fr)}}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.guide h2,.toc h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.guide p{margin:0 0 12px}
+.guide strong{font-weight:500;box-shadow:inset 0 -.38em 0 light-dark(#e2ddd2,#2c2b28)}
+.fact{border-top:1px solid var(--ink);padding-top:12px}
+.fact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.fact dt{color:var(--mute);font:400 12px/2 var(--mono);letter-spacing:.1em}
+.fact dd{margin:0}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.toc{border-top:1px solid var(--ink)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
+.toc li a{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line)}
+.toc li a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.toc .k{grid-row:span 2;font:300 30px/1 "Noto Serif TC",serif;color:var(--mute)}
+.toc b{font-size:18px;font-weight:500}
+.toc i{font:400 12px var(--mono);font-style:normal;color:var(--mute);letter-spacing:.06em;margin-left:.5em}
+.toc small{color:var(--mute);font-size:14px;line-height:1.5}
+.toc small .s{color:var(--ink);border:1px solid var(--ink);padding:0 5px;margin-left:6px;font:400 11px var(--mono);letter-spacing:.08em}
+.toc li.soon a{opacity:.62}
+.read{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;font-size:var(--fs);line-height:1.9}
+.read .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0}
+.read h2{font-weight:300;font-size:clamp(32px,5vw,46px);line-height:1.12;margin:4px 0 6px;letter-spacing:.06em}
+.read .orig{font:400 12px/1.8 var(--mono);letter-spacing:.1em;color:var(--mute);margin:0 0 28px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.read h3{font-size:1.2em;line-height:1.4;margin:2em 0 .6em;padding:.9em 0 0;border-top:1px solid var(--line);font-weight:500;letter-spacing:.04em}
+.read p{margin:0 0 1em;text-align:justify}
+.read b{font-weight:700}
+.read .bi>.zh b{font-family:var(--sans);font-weight:500}
+.n{background:var(--note);border-left:1px solid var(--mute);padding:12px 16px;margin:0 0 1.2em;font-size:.86em;line-height:1.75;color:var(--mute)}
+.n b{font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink);margin-right:.8em}
+.lst{margin:0 0 1.2em;padding-left:1.6em}.lst li{margin:0 0 .6em}
+.pn{max-width:44em;margin:0 auto 56px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);padding:12px 16px;min-height:44px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--mute);font:400 11px var(--mono);letter-spacing:.14em}
+.pn .nx{text-align:right;grid-column:2}
+footer{color:var(--mute);border-top:1px solid var(--line);font:400 12px/1.8 var(--mono);padding:28px max(5vw,16px)}
+footer p{max-width:1180px;margin:0 auto}
+/* 原書插圖 */
+.im{margin:1.6em 0 2em;padding:0}
+.im .imgs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 22px;padding:16px 10px 10px;border:1px solid var(--line)}
+.im .it{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.im img{display:block;max-width:100%;height:auto;mix-blend-mode:multiply}
+.im .lb{font:400 11px var(--mono);letter-spacing:.12em;color:var(--mute)}
+.im figcaption{border:1px solid var(--line);border-top:0;padding:8px 14px;font:400 13px/1.6 var(--sans);color:var(--mute)}
+.im figcaption div{display:flex;gap:12px;align-items:baseline}
+.im figcaption span.k{flex:none;font:500 11px/1.6 var(--mono);letter-spacing:.12em;color:var(--ink)}
+.im figcaption .en{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-size:12.5px}
+.im.fa img{width:100%}
+@media(prefers-color-scheme:dark){.im img.la{filter:invert(1);mix-blend-mode:screen}}
+.im img.pl{mix-blend-mode:normal}
+:root[data-bi=zh1] .im figcaption .en,:root[data-bi=en1] .im figcaption .zh{display:none}
+
+.read .bi.sum p{font:400 .8em/1.8 var(--sans);color:var(--mute);text-align:left}
+.read .bi.sum{border-bottom:1px solid var(--line);padding-bottom:.6em;margin-bottom:1.4em}
+.read .bi.fnote p{font-size:.82em;color:var(--mute);border-top:1px dashed var(--line);padding-top:.5em}
+.read sup.fn{font:400 .7em var(--mono);color:var(--mute)}
+.im figcaption .lg{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+.im figcaption .lg b{font:500 10.5px var(--mono);letter-spacing:.1em;color:var(--ink);margin-right:6px}
+.toc .nb{font:400 11px var(--mono);letter-spacing:.06em}
+@media(max-width:560px){nav{padding:0 6px}nav a{padding:12px 7px;letter-spacing:.04em}nav button{min-width:34px;padding:0 4px}}
+.soonbox{border:1px dashed var(--mute);padding:20px 22px;margin:0 0 2em;font:400 15px/1.8 var(--sans);color:var(--mute)}
+.soonbox b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="章節"><a class="shelf" href="/book/" title="回到書櫃 tosaint.com/book">← 書櫃</a><div class="scroll" id="nav"></div><div class="fs"><button id="sm" aria-label="縮小字級">A−</button><button id="lg" aria-label="放大字級">A+</button></div></nav>
+<main id="reader"></main>
+<footer><p>英文原文與插圖：Archibald Williams, How It Works（Project Gutenberg 電子書 #28553，古騰堡計畫標示為美國公有領域，美國以外地區請自行確認）。中文譯文與編按以 AI 輔助製作；括號內的公制換算為譯者所加。</p></footer>
+<script src="book.js"></script>
+<script src="bi.js"></script>
+<script src="quizdata.js"></script>
+<script src="quiz.js"></script>
+<script>
+(()=>{
+const B=window.BOOK;
+const CH=[["蒸汽機", "The Steam-Engine", 13, 16, "蒸汽是什麼、鍋爐怎麼燒、安全閥和水位計"], ["熱能怎樣變成機械運動", "The Conversion of Heat Energy into Mechanical Motion", 44, 16, "汽缸、滑閥、偏心輪、複式膨脹、冷凝器"], ["汽輪機", "The Steam Turbine", 74, 3, "帕森斯等汽輪機，噴嘴與葉片"], ["內燃機", "The Internal-Combustion Engine", 87, 11, "四行程、化油器、點火、汽車的差速器"], ["電氣裝置", "Electrical Apparatus", 112, 4, "電池、電流、電磁鐵與感應線圈"], ["電報", "The Electric Telegraph", 127, 3, "有線電報的收發與摩斯電碼"], ["無線電報", "Wireless Telegraphy", 137, 3, "馬可尼式無線電報"], ["電話", "The Telephone", 147, 4, "送話器、受話器與交換機"], ["發電機與電動機", "Dynamos and Electric Motors", 159, 19, "電磁感應、電樞、整流子、電車"], ["鐵路煞車", "Railway Brakes", 187, 6, "真空煞車與空氣煞車"], ["鐵路號誌", "Railway Signalling", 200, 12, "閉塞制、號誌與轉轍器的連鎖"], ["光學", "Optics", 230, 18, "光的折射、透鏡、照相機與眼睛"], ["顯微鏡、望遠鏡與幻燈機", "The Microscope, Telescope, and Magic-Lantern", 253, 14, "透鏡組合怎樣放大影像"], ["聲音與樂器", "Sound and Musical Instruments", 270, 3, "耳朵、聲波、弦樂器與鋼琴"], ["管樂器", "Wind Instruments", 287, 9, "管風琴、簧管與人的喉頭"], ["留聲機", "Talking-Machines", 310, 8, "愛迪生留聲機與唱盤式留聲機"], ["風為什麼會吹", "Why the Wind Blows", 322, 20, "氣壓、氣壓計、溫度計與天氣"], ["水力機械", "Hydraulic Machinery", 350, 20, "水泵、心臟、水輪、水壓機與虹吸"], ["供暖與照明", "Heating and Lighting", 386, 9, "暖氣、煤氣燈、白熱燈罩"], ["各種機構", "Various Mechanisms", 410, 31, "鐘錶擒縱、鎖、腳踏車、印刷機等"]];
+const NUM='一二三四五六七八九十'.split('');const cn=n=>n<=10?NUM[n-1]:n<20?'十'+NUM[n-11]:n===20?'二十':'';
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+const views=['home','preface',...CH.map((_,i)=>'ch'+(i+1))];
+const name=v=>v==='home'?'封面':v==='preface'?'書前：作者附記、卷首圖版與序':`第${cn(+v.slice(2))}章　${CH[+v.slice(2)-1][0]}`;
+document.getElementById('nav').innerHTML=views.map(v=>`<a href="#${v}"${/^ch([2-9]|1\d|20)$/.test(v)?' class="soon"':''}>${v==='home'?'封面':v==='preface'?'序':cn(+v.slice(2))}</a>`).join('');
+const bi=(tag,zh,en,cls='')=>`<div class="bi${cls?' '+cls:''}"><${tag} class="zh">${zh}</${tag}><${tag} class="en" lang="en">${en}</${tag}></div>`;
+function img(n,sc){const f=B.fig[n];const w=Math.round(f.w*sc);return `<div class="it"><img class="${f.la?'la':'pl'}" src="${f.src}" width="${f.w}" height="${f.h}" style="width:${w}px" loading="lazy" alt="${f.lab?'圖 '+f.lab+'：':''}${f.zh}">${f.lab?`<span class="lb">FIG. ${f.lab}</span>`:''}</div>`;}
+function figs(ns){const sc=ns.length>1?0.85:1;return `<figure class="im"><div class="imgs">${ns.map(n=>img(n,sc)).join('')}</div><figcaption>${ns.map(n=>{const f=B.fig[n];return `<div>${f.lab?`<span class="k">圖 ${f.lab}</span>`:''}<span><span class="zh">${f.zh}</span> <span class="en" lang="en">${f.en}</span>${f.leg?`<span class="lg zh"><b>圖中標字</b>${f.leg}</span>`:''}</span></div>`}).join('')}</figcaption></figure>`;}
+function blocks(list){let h='';
+ list.forEach(b=>{const t=b[0];
+  if(t==='p')h+=bi('p',b[1],b[2],b[3]||'');
+  else if(t==='h')h+=bi('h3',b[1],b[2],'hd');
+  else if(t==='n')h+=`<aside class="n"><b>編按</b>${b[1]}</aside>`;
+  else if(t==='f')h+=figs(b[1]);
+  else if(t==='fa'){const f=B.fig[b[1]]||{src:'img/i'+String(b[1]).padStart(2,'0')+'.jpg'};h+=`<figure class="im fa"><div class="imgs"><img class="pl" src="img/i${String(b[1]).padStart(2,'0')}.jpg" loading="lazy" alt="${b[2]}"></div><figcaption><div><span><span class="zh">${b[2]}</span> <span class="en" lang="en">${b[3]}</span></span></div></figcaption></figure>`;}});
+ return h;}
+function home(){return `<header class="cover"><figure><img src="img/i01.jpg" width="518" height="328" alt="蒸汽機車駕駛台上的司機與司爐"><figcaption>在機車的駕駛台上（原書卷首圖版）</figcaption></figure><div>
+<h1>運作原理</h1><p class="en">How It Works · Archibald Williams</p>
+<p>蒸汽機、電報、電話、發電機、照相機、留聲機、鐘錶、腳踏車……一百多年前，作者被問了太多次「這是怎麼動的？」，乾脆寫成一本書，用淺白的話把日常機器背後的原理講清楚。</p>
+<p>本版逐段中英對照，原書兩百多幅示意圖放回原位，圖說和圖上的英文標字都譯成中文。這是樣本：先完成第一章「蒸汽機」。</p>
+<a class="go" href="#ch1">從第一章開始讀</a></div></header>
+<div class="wrap guide"><div>
+<h2>先讀這一頁</h2>
+<p>《How It Works》是英國作家阿奇博爾德・威廉斯（Archibald Williams）寫給一般讀者的科普書，由湯瑪斯・尼爾森父子出版社出版。全書二十章，從蒸汽、內燃機、電、光學、聲學、氣象談到水力機械和各種機構，配上製圖員法蘭克・霍奇森畫的兩百多幅示意圖。書中引用最晚的年份是 1901 年，大約是二十世紀最初幾年的作品。</p>
+<p>書裡講的<strong>原理到今天都沒變</strong>：槓桿、連通管、伯努利定律、電磁感應、透鏡成像。過時的是數字、法規和技術細節，以及少數當時的錯誤說法。這些地方用灰底「<strong>編按</strong>」說明今天的理解，也盡量連到台灣學生看得到的東西。</p>
+<p>本版<strong>逐段全譯</strong>，英文是威廉斯原文。下方工具列可切換「中主英輔、EN 主、只看中文、EN only」，也能朗讀。原書插圖放在原位，圖說和圖上的英文標字譯成中文（原書只寫「Fig. n.」的圖，中文圖說是譯者依內文補寫）。讀完一章，章末有「單字挑戰」和「閱讀確認」兩種練習，答案可以跳回原段落對照。</p>
+</div><aside class="fact"><dl>
+<dt>原著</dt><dd>How It Works: Dealing in Simple Language with Steam, Electricity, Light, Heat, Sound, Hydraulics, Optics, etc.</dd>
+<dt>作者</dt><dd>Archibald Williams；示意圖由 Frank Hodgson 繪製</dd>
+<dt>出版</dt><dd>Thomas Nelson and Sons，倫敦、愛丁堡、都柏林、紐約；約二十世紀初</dd>
+<dt>本版性質</dt><dd>逐段全譯。中文為譯文，<strong>英文為原書原文</strong>。</dd>
+<dt>英文來源</dt><dd>Project Gutenberg 電子書 #28553</dd>
+<dt>版面標記</dt><dd>灰底「編按」為譯者說明；括號內公制換算為譯者所加；〔原註〕為原書腳註。</dd>
+<dt>授權</dt><dd>古騰堡計畫標示本書在美國屬公有領域，美國以外請依當地法律自行確認。中文譯文以 AI 輔助完成。</dd>
+<dt>樣本範圍</dt><dd>封面、導讀、目錄、書前與第一章完成；其餘十九章製作中。</dd>
+</dl></aside></div>
+<div class="wrap toc"><h2>目錄</h2><ol>
+<li><a href="#preface"><span class="k">序</span><b>書前<i>Front Matter</i></b><small>作者附記、卷首圖版、書名頁、序</small></a></li>
+${CH.map((c,i)=>`<li${i?' class="soon"':''}><a href="#ch${i+1}"><span class="k">${cn(i+1)}</span><b>${c[0]}<i>${c[1]}</i></b><small>${c[4]}<br><span class="nb">原書第 ${c[2]} 頁 · ${c[3]} 幅圖</span>${i?'<span class="nb"> · 製作中</span>':'<span class="s">樣本 · 附練習</span>'}</small></a></li>`).join('')}
+</ol></div>`;}
+function soon(v){const i=+v.slice(2)-1,c=CH[i];return `<article class="read"><p class="no">第${cn(i+1)}章 · CHAPTER ${ROM[i]}</p>${bi('h2',c[0],c[1],'ttl')}<p class="orig">原書第 ${c[2]} 頁起 · ${c[3]} 幅圖</p><div class="soonbox"><b>這一章還在製作中。</b><br>本章內容：${c[4]}。<br>樣本只完成第一章。完整版會比照第一章：逐段中英對照、原書插圖在原位、編按說明今天的做法、章末附練習。</div></article>`;}
+function show(){
+ let v=location.hash.slice(1)||'home';if(!views.includes(v))v='home';
+ const R=document.getElementById('reader');const i=views.indexOf(v);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ const cur=document.querySelector('#nav a[aria-current]');if(cur)cur.scrollIntoView({inline:'nearest',block:'nearest'});
+ if(v==='home'){R.innerHTML=home();}
+ else{let body;
+  if(v==='preface')body=`<article class="read"><p class="no">FRONT MATTER</p>${bi('h2','書前','Front Matter','ttl')}<p class="orig">作者附記 · 卷首圖版 · 書名頁 · 序</p>${blocks(B.front)}</article>`;
+  else if(v==='ch1')body=`<article class="read"><p class="no">第一章 · CHAPTER I</p>${bi('h2',CH[0][0],CH[0][1],'ttl')}<p class="orig">原書第 13–43 頁 · 16 幅圖＋1 幅圖版 · 約 4,800 字</p>${blocks(B.ch1)}</article>`;
+  else body=soon(v);
+  const pv=views[i-1],nx=views[i+1];
+  R.innerHTML=body+`<div class="pn">${pv?`<a href="#${pv}"><small>上一篇</small>${name(pv)}</a>`:''}${nx?`<a class="nx" href="#${nx}"><small>下一篇</small>${name(nx)}</a>`:''}</div>`;}
+ if(window.BI)BI(v,R);if(window.QUIZ)QUIZ(v,R);
+ window.scrollTo(0,0);prog();}
+function prog(){const h=document.documentElement,m=h.scrollHeight-h.clientHeight;document.getElementById('bar').style.width=(m>0?h.scrollTop/m*100:0)+'%';}
+let fs=18;try{fs=+localStorage.getItem('hw-fs')||18}catch(e){}
+function setfs(d){fs=Math.min(24,Math.max(15,fs+d));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('hw-fs',fs)}catch(e){}}
+setfs(0);
+document.getElementById('sm').onclick=()=>setfs(-1);document.getElementById('lg').onclick=()=>setfs(1);
+addEventListener('hashchange',show);addEventListener('scroll',prog,{passive:true});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const i=views.indexOf(location.hash.slice(1)||'home');if(e.key==='ArrowRight'&&views[i+1])location.hash=views[i+1];if(e.key==='ArrowLeft'&&i>0)location.hash=views[i-1];});
+show();
+})();
+</script>
+</body>
+</html>

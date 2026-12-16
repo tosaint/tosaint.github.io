@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>nav a.shelf{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 2px;margin-right:6px;border-right:1px solid currentColor;border-radius:0;background:none!important;color:inherit;opacity:.8;text-decoration:none;font:400 13px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}nav a.shelf:hover{opacity:1}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>木工接合 中英對照・3D 樣本</title>
+<meta name="claude:search" content="William Fairham《Woodwork Joints》（木工接合）中英對照電子書樣本。逐段全譯，英文為原書原文，原書插圖附中文圖說；第一章「膠合接」的 15 種接合都有可旋轉、組裝動畫、拆解與剖切的 3D 模型。附導讀、全書十五章目錄，其餘各章製作中。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141412);--ink:light-dark(#2b2a27,#e8e5de);--mute:light-dark(#6f6b63,#9a968d);--line:light-dark(#d9d5cc,#2c2b28);--note:light-dark(#ebe8e1,#1b1a18);--red:light-dark(#55524b,#b9b4a9);--soot:var(--bg);--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:"IBM Plex Sans","Noto Sans TC","PingFang TC",sans-serif;--fs:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
+a{color:inherit}
+.sans{font-family:var(--sans)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--mute);display:flex;align-items:center;gap:4px;padding:0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:0;flex:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:12px 9px;white-space:nowrap;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono);letter-spacing:.12em;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+nav a.soon{opacity:.55}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+nav .fs{display:flex;gap:2px;flex:none}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);min-width:40px;height:30px;font:400 12px var(--mono);letter-spacing:.08em;cursor:pointer}
+nav button:hover{color:var(--ink);border-color:var(--mute)}
+#bar{position:fixed;top:0;left:0;height:1px;background:var(--ink);width:0;z-index:6}
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,56px);padding:clamp(28px,5vw,72px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.cover figure{margin:0}
+.cover figure img{width:100%;height:auto;display:block}
+.cover figcaption{font:400 11px/1.6 var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:8px}
+.cover h1{font-weight:300;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 6px;letter-spacing:.32em}
+.cover .en{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 22px}
+.cover p{margin:0 0 10px;color:var(--mute);max-width:34em}
+.cover .go{display:inline-flex;align-items:center;margin-top:16px;color:var(--ink);text-decoration:none;padding:12px 22px;border:1px solid var(--ink);font:400 13px var(--mono);letter-spacing:.12em;min-height:44px}
+.cover .go:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.cover{grid-template-columns:minmax(0,1fr)}}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.guide h2,.toc h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.guide p{margin:0 0 12px}
+.guide strong{font-weight:500;box-shadow:inset 0 -.38em 0 light-dark(#e2ddd2,#2c2b28)}
+.fact{border-top:1px solid var(--ink);padding-top:12px}
+.fact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.fact dt{color:var(--mute);font:400 12px/2 var(--mono);letter-spacing:.1em}
+.fact dd{margin:0}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.toc{border-top:1px solid var(--ink)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
+.toc li a{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 10px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line)}
+.toc li a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.toc .k{grid-row:span 2;font:300 30px/1 "Noto Serif TC",serif;color:var(--mute)}
+.toc b{font-size:18px;font-weight:500}
+.toc i{font:400 12px var(--mono);font-style:normal;color:var(--mute);letter-spacing:.06em;margin-left:.5em}
+.toc small{color:var(--mute);font-size:14px;line-height:1.5}
+.toc small .s{color:var(--ink);border:1px solid var(--ink);padding:0 5px;margin-left:6px;font:400 11px var(--mono);letter-spacing:.08em}
+.toc li.soon a{opacity:.62}
+.read{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;font-size:var(--fs);line-height:1.9}
+.read .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0}
+.read h2{font-weight:300;font-size:clamp(32px,5vw,46px);line-height:1.12;margin:4px 0 6px;letter-spacing:.06em}
+.read .orig{font:400 12px/1.8 var(--mono);letter-spacing:.1em;color:var(--mute);margin:0 0 28px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.read h3{font-size:1.2em;line-height:1.4;margin:2em 0 .6em;padding:.9em 0 0;border-top:1px solid var(--line);font-weight:500;letter-spacing:.04em}
+.read p{margin:0 0 1em;text-align:justify}
+.read b{font-weight:700}
+.read .bi>.zh b{font-family:var(--sans);font-weight:500}
+.n{background:var(--note);border-left:1px solid var(--mute);padding:12px 16px;margin:0 0 1.2em;font-size:.86em;line-height:1.75;color:var(--mute)}
+.n b{font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink);margin-right:.8em}
+.lst{margin:0 0 1.2em;padding-left:1.6em}.lst li{margin:0 0 .6em}
+.pn{max-width:44em;margin:0 auto 56px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);padding:12px 16px;min-height:44px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--mute);font:400 11px var(--mono);letter-spacing:.14em}
+.pn .nx{text-align:right;grid-column:2}
+footer{color:var(--mute);border-top:1px solid var(--line);font:400 12px/1.8 var(--mono);padding:28px max(5vw,16px)}
+footer p{max-width:1180px;margin:0 auto}
+/* 原書插圖 */
+.im{margin:1.6em 0 2em;padding:0}
+.im .imgs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 22px;padding:16px 10px 10px;border:1px solid var(--line)}
+.im .it{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.im img{display:block;max-width:100%;height:auto;mix-blend-mode:multiply}
+.im .lb{font:400 11px var(--mono);letter-spacing:.12em;color:var(--mute)}
+.im figcaption{border:1px solid var(--line);border-top:0;padding:8px 14px;font:400 13px/1.6 var(--sans);color:var(--mute)}
+.im figcaption div{display:flex;gap:12px;align-items:baseline}
+.im figcaption span.k{flex:none;font:500 11px/1.6 var(--mono);letter-spacing:.12em;color:var(--ink)}
+.im figcaption .en{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-size:12.5px}
+.im.fa img{width:100%}
+@media(prefers-color-scheme:dark){.im img,.cover figure img{filter:invert(1);mix-blend-mode:screen}}
+:root[data-bi=zh1] .im figcaption .en,:root[data-bi=en1] .im figcaption .zh{display:none}
+/* 3D 卡 */
+.j3{margin:1.6em 0 2.2em;border:1px solid var(--ink);background:var(--bg);font:400 15px/1.6 var(--sans)}
+.j3h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.j3h .tag{font:500 11px var(--mono);letter-spacing:.12em;border:1px solid var(--ink);padding:0 5px;align-self:center}
+.j3h b{font-weight:500;font-size:16px}
+.j3h i{font:400 12px var(--mono);font-style:normal;color:var(--mute);letter-spacing:.04em}
+.j3h .ref{margin-left:auto;font:400 11px var(--mono);color:var(--mute);letter-spacing:.1em}
+.stage{position:relative;aspect-ratio:16/10;background:var(--note);overflow:hidden;touch-action:pan-y}
+.stage.on{touch-action:none;outline:2px solid var(--ink);outline-offset:-2px}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.on img{display:none}
+.stage canvas{position:absolute;inset:0;display:block;cursor:grab}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;font:400 12px var(--mono);color:var(--mute)}
+.stage .go{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--bg);color:var(--ink);border:1px solid var(--ink);min-height:44px;padding:0 20px;font:400 14px var(--sans);letter-spacing:.06em;cursor:pointer}
+.stage .go:hover{background:var(--ink);color:var(--bg)}
+.stage.on .go{display:none}
+.stage .done{display:none;position:absolute;right:8px;top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:36px;padding:0 14px;font:400 13px var(--sans);cursor:pointer;z-index:2}
+.stage.on .done{display:block}
+.stage .cap{display:none;z-index:2;position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;background:linear-gradient(transparent,var(--note) 45%);font-size:13.5px;line-height:1.5;pointer-events:none}
+.stage.on .cap{display:block}
+.stage .cap .sn{font:500 11px var(--mono);letter-spacing:.1em;margin-right:8px}
+.stage .cap .en{display:block;color:var(--mute);font:italic 12px "Noto Serif",Georgia,serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ctl button{background:none;color:var(--ink);border:1px solid var(--line);min-height:36px;padding:0 12px;font:400 13px var(--sans);cursor:pointer}
+.ctl button:hover{border-color:var(--ink)}
+.ctl .play{border-color:var(--ink);min-width:7.5em}
+.ctl .seg{display:flex}.ctl .seg button+button{border-left:0}
+.ctl .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-height:36px}
+.sl input[type=range]{width:110px;accent-color:var(--ink)}
+.sl input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;vertical-align:-3px}
+.steps{margin:0;padding:10px 14px 6px 2.4em;border-top:1px solid var(--line);font-size:14px;line-height:1.55}
+.steps li{margin:0 0 6px;color:var(--mute)}
+.steps li .en{display:block;font:italic 12.5px "Noto Serif",Georgia,serif}
+.steps li.cur{color:var(--ink)}.steps li.cur .zh{font-weight:500}
+.j3n{margin:0;padding:8px 14px 14px;font-size:14px;line-height:1.7;color:var(--mute);text-align:left}
+:root[data-bi=zh1] .j3 .en,:root[data-bi=en1] .j3 .steps .zh,:root[data-bi=en1] .stage .cap .zh{display:none}
+@media(max-width:560px){nav{padding:0 6px}nav a{padding:12px 7px;letter-spacing:.04em}nav button{min-width:34px;padding:0 4px}.sl input[type=range]{width:90px}.ctl{gap:8px 10px;padding:10px}.stage{aspect-ratio:4/3.4}.j3h .ref{margin-left:0;width:100%}}
+.soonbox{border:1px dashed var(--mute);padding:20px 22px;margin:0 0 2em;font:400 15px/1.8 var(--sans);color:var(--mute)}
+.soonbox b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="章節"><a class="shelf" href="/book/" title="回到書櫃 tosaint.com/book">← 書櫃</a><div class="scroll" id="nav"></div><div class="fs"><button id="sm" aria-label="縮小字級">A−</button><button id="lg" aria-label="放大字級">A+</button></div></nav>
+<main id="reader"></main>
+<footer><p>英文原文與插圖：William Fairham, Woodwork Joints（Project Gutenberg 電子書 #21531，古騰堡計畫標示為美國公有領域，美國以外地區請自行確認）。中文譯文、編按與 3D 模型以 AI 輔助製作；3D 尺寸依原書圖文推定，僅供理解，不是施工圖。</p></footer>
+<script src="book.js"></script>
+<script src="bi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="j3d.js"></script>
+<script>
+(()=>{
+const B=window.BOOK;
+const CH=[['膠合接','The Glued Joint',1,27],['半搭接','The Halved Joint',13,42],['開口榫接','The Bridle Joint',35,21],['企口接','The Tongued and Grooved Joint',48,30],['榫頭榫眼接','The Mortise and Tenon Joint',64,67],['圓木榫接','The Dowelling Joint',93,21],['接長嵌接','The Scarf Joint',103,10],['鉸鏈接','The Hinged Joint',109,32],['門扇閉合縫','Shutting Joints',127,3],['鳩尾榫','The Dovetail Joint',132,59],['鳩尾槽','Dovetail Grooving',160,6],['斜角接','The Mitred Joint',163,14],['曲線工件的接合','Joints for Curved Work',172,8],['雜項接合','Miscellaneous Joints',176,26],['益智榫','Puzzle Joints',189,12]];
+const NUM='一二三四五六七八九十'.split('');const cn=n=>n<=10?NUM[n-1]:n<20?'十'+NUM[n-11]:'';
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+const views=['home','preface',...CH.map((_,i)=>'ch'+(i+1)),'idx'];
+const name=v=>v==='home'?'封面':v==='preface'?'書前：編者前言與圖版':v==='idx'?'索引':`第${cn(+v.slice(2))}章　${CH[+v.slice(2)-1][0]}`;
+document.getElementById('nav').innerHTML=views.map(v=>`<a href="#${v}"${/^ch([2-9]|1\d)$|^idx$/.test(v)?' class="soon"':''}>${v==='home'?'封面':v==='preface'?'序':v==='idx'?'索引':cn(+v.slice(2))}</a>`).join('');
+const bi=(tag,zh,en,cls='')=>`<div class="bi${cls?' '+cls:''}"><${tag} class="zh">${zh}</${tag}><${tag} class="en" lang="en">${en}</${tag}></div>`;
+const FS={};
+function img(n,scale){const s=FIGSZ[n]||[300,200];const w=Math.round(s[0]*scale);return `<div class="it"><img src="img/f${String(n).padStart(3,'0')}.jpg" width="${s[0]}" height="${s[1]}" style="width:${w}px" loading="lazy" alt="圖 ${n}：${B.fig[n][0]}"><span class="lb">FIG. ${n}</span></div>`;}
+const FIGSZ={1:[482,130],2:[445,125],3:[58,230],4:[59,230],5:[75,281],6:[127,281],7:[139,201],8:[41,281],9:[443,201],10:[357,84],11:[327,54],12:[140,54],13:[463,236],14:[423,118],15:[427,173],16:[464,146],17:[223,297],18:[207,215],19:[209,195],20:[119,204],21:[151,98],22:[153,186],23:[335,188],24:[256,255],25:[212,218],26:[339,161],27:[448,282]};
+function figs(ns){const sc=ns.length>3?1:1.3;return `<figure class="im">`+`<div class="imgs">${ns.map(n=>img(n,sc)).join('')}</div><figcaption>${ns.map(n=>`<div><span class="k">圖 ${n}</span><span><span class="zh">${B.fig[n][0]}</span> <span class="en" lang="en">${B.fig[n][1]}</span></span></div>`).join('')}</figcaption></figure>`;}
+function blocks(list){let h='',inL=false;
+ list.forEach(b=>{const t=b[0];if(t!=='li'&&inL){h+='</ol>';inL=false;}
+  if(t==='p')h+=bi('p',b[1],b[2]);
+  else if(t==='h')h+=bi('h3',b[1],b[2],'hd');
+  else if(t==='li'){if(!inL){h+='<ol class="lst">';inL=true;}h+=`<li>${bi('span',b[1],b[2])}</li>`;}
+  else if(t==='n')h+=`<aside class="n"><b>編按</b>${b[1]}</aside>`;
+  else if(t==='f')h+=figs(b[1]);
+  else if(t==='j')h+=window.J3D?J3D.card(b[1]):'';
+  else if(t==='fa')h+=`<figure class="im fa"><div class="imgs"><img src="img/${b[1]}.jpg" loading="lazy" alt="${b[2]}"></div><figcaption><div><span><span class="zh">${b[2]}</span> <span class="en" lang="en">${b[3]}</span></span></div></figcaption></figure>`;});
+ if(inL)h+='</ol>';return h;}
+const nJ=B.ch1.filter(b=>b[0]==='j').length;
+function home(){return `<header class="cover"><figure><img src="img/a007.jpg" width="737" height="373" alt="古老的橡木箱線圖"><figcaption>古老的橡木箱（原書卷首圖版）</figcaption></figure><div>
+<h1>木工接合</h1><p class="en">Woodwork Joints · William Fairham</p>
+<p>從最簡單的拼板，到半搭、方榫、鳩尾、斜接，一直到益智榫。英國木工叢書裡的經典，每一種接頭都附手繪圖，告訴你怎麼放樣、鋸、鑿、試合。</p>
+<p>本版逐段中英對照，並把書中的接頭做成可以轉、可以拆、可以剖開看的 3D 模型。這是樣本：先完成第一章。</p>
+<a class="go" href="#ch1">從第一章開始讀</a></div></header>
+<div class="wrap guide"><div>
+<h2>先讀這一頁</h2>
+<p>《Woodwork Joints》是二十世紀初倫敦 Evans Brothers「木工叢書」的一冊，由 William Fairham 修訂並重新繪圖。全書十五章、約 380 幅插圖，寫給實際動手的木工，也寫給帶木工課的老師：編者前言說，書裡幾乎每一種接頭都適合當課堂練習。</p>
+<p>本版<strong>逐段全譯</strong>，英文是 Fairham 原文。下方工具列可切換「中主英輔、EN 主、只看中文、EN only」，也能朗讀。原書插圖放在原來的位置，圖說譯成中文。書中提到的舊材料（動物膠、鉛白等）與今天的做法不同之處，用灰底「編按」說明。</p>
+<p>每一種接頭旁邊有一張 <strong>3D 卡</strong>。按「操作 3D」後，單指旋轉、雙指縮放；「▶ 組裝」播放步驟動畫；「拆解」滑桿把零件拉開；勾「剖切」再拉滑桿，可以切開看斷面。淺黃是松木、深褐是硬木、橘色是膠層、灰色是鐵件，虛線框是加工前的方料。</p>
+</div><aside class="fact"><dl>
+<dt>原著</dt><dd>Woodwork Joints（修訂新版），倫敦 Evans Brothers，「木工叢書」（The Woodworker Series）</dd>
+<dt>作者</dt><dd>William Fairham 修訂並重繪插圖；編者前言署名 J. C. S. B.</dd>
+<dt>本版性質</dt><dd>逐段全譯。中文為譯文，<strong>英文為 Fairham 原文</strong>。</dd>
+<dt>英文來源</dt><dd>Project Gutenberg 電子書 #21531</dd>
+<dt>3D 模型</dt><dd>依原書圖文重建，尺寸為推定、比例示意，不是施工圖。</dd>
+<dt>版面標記</dt><dd>灰底「編按」為譯者說明；粗體為原書段首小標。</dd>
+<dt>授權</dt><dd>古騰堡計畫標示本書在美國屬公有領域，美國以外請依當地法律自行確認。中文譯文與 3D 以 AI 輔助完成。</dd>
+<dt>樣本範圍</dt><dd>封面、導讀、目錄、書前與第一章（${nJ} 組 3D）完成；其餘各章製作中。</dd>
+</dl></aside></div>
+<div class="wrap toc"><h2>目錄</h2><ol>
+<li><a href="#preface"><span class="k">序</span><b>書前<i>Front Matter</i></b><small>編者前言、卷首圖版、書名頁</small></a></li>
+${CH.map((c,i)=>`<li${i?' class="soon"':''}><a href="#ch${i+1}"><span class="k">${cn(i+1)}</span><b>${c[0]}<i>${c[1]}</i></b><small>原書第 ${c[2]} 頁 · ${c[3]} 幅圖${i?' · 製作中':`<span class="s">樣本 · 3D ${nJ} 組</span>`}</small></a></li>`).join('')}
+<li class="soon"><a href="#idx"><span class="k">索</span><b>索引<i>Index</i></b><small>原書第 209 頁 · 製作中</small></a></li>
+</ol></div>`;}
+function soon(v){const i=+v.slice(2)-1,c=CH[i];return `<article class="read"><p class="no">第${cn(i+1)}章 · CHAPTER ${ROM[i]}</p>${bi('h2',c[0],c[1],'ttl')}<p class="orig">原書第 ${c[2]} 頁起 · ${c[3]} 幅圖</p><div class="soonbox"><b>這一章還在製作中。</b><br>樣本只完成第一章。完整版會比照第一章：逐段中英對照、原書插圖在原位、每一種接頭配一張 3D 卡。</div></article>`;}
+function show(){
+ let v=location.hash.slice(1)||'home';if(!views.includes(v))v='home';
+ const R=document.getElementById('reader');const i=views.indexOf(v);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ const cur=document.querySelector('#nav a[aria-current]');if(cur)cur.scrollIntoView({inline:'nearest',block:'nearest'});
+ if(v==='home'){R.innerHTML=home();}
+ else{let body;
+  if(v==='preface')body=`<article class="read"><p class="no">FRONT MATTER</p>${bi('h2','書前','Front Matter','ttl')}<p class="orig">編者前言 · 卷首圖版 · 書名頁</p>${blocks(B.front)}</article>`;
+  else if(v==='ch1')body=`<article class="read"><p class="no">第一章 · CHAPTER I</p>${bi('h2',CH[0][0],CH[0][1],'ttl')}<p class="orig">原書第 1–12 頁 · 27 幅圖 · 3D 模型 ${nJ} 組</p>${blocks(B.ch1)}</article>`;
+  else if(v==='idx')body=`<article class="read"><p class="no">INDEX</p>${bi('h2','索引','Index','ttl')}<p class="orig">原書第 209 頁</p><div class="soonbox"><b>索引製作中。</b><br>完整版會做成中英對照、可點選跳到對應章節的索引。</div></article>`;
+  else body=soon(v);
+  const pv=views[i-1],nx=views[i+1];
+  R.innerHTML=body+`<div class="pn">${pv?`<a href="#${pv}"><small>上一篇</small>${name(pv)}</a>`:''}${nx?`<a class="nx" href="#${nx}"><small>下一篇</small>${name(nx)}</a>`:''}</div>`;}
+ if(window.BI)BI(v,R);if(window.J3D)J3D.mount(R);
+ window.scrollTo(0,0);prog();}
+function prog(){const h=document.documentElement,m=h.scrollHeight-h.clientHeight;document.getElementById('bar').style.width=(m>0?h.scrollTop/m*100:0)+'%';}
+let fs=18;try{fs=+localStorage.getItem('wj-fs')||18}catch(e){}
+function setfs(d){fs=Math.min(24,Math.max(15,fs+d));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('wj-fs',fs)}catch(e){}}
+setfs(0);
+document.getElementById('sm').onclick=()=>setfs(-1);document.getElementById('lg').onclick=()=>setfs(1);
+addEventListener('hashchange',show);addEventListener('scroll',prog,{passive:true});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const i=views.indexOf(location.hash.slice(1)||'home');if(e.key==='ArrowRight'&&views[i+1])location.hash=views[i+1];if(e.key==='ArrowLeft'&&i>0)location.hash=views[i-1];});
+show();
+})();
+</script>
+</body>
+</html>
