@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>nav a.shelf{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 2px;margin-right:6px;border-right:1px solid currentColor;border-radius:0;background:none!important;color:inherit;opacity:.8;text-decoration:none;font:400 13px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}nav a.shelf:hover{opacity:1}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>希羅機關圖鑑 Hero's Pneumatics 中英對照樣本</title>
+<meta name="claude:search" content="亞歷山卓的希羅《氣動學》（The Pneumatics of Hero of Alexandria，1851 年 Woodcroft 編、Greenwood 英譯）機關圖鑑樣本。78 個裝置卡片可依類別篩選；虹吸、流水鳴鳥、投幣聖水器、點火開廟門、汽轉球五個裝置完整中英對照，附原書圖、會動的剖面、古今對照與課堂提問。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700;900&family=Noto+Sans+TC:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141412);--ink:light-dark(#2b2a27,#e8e5de);--mute:light-dark(#6f6b63,#9a968d);--line:light-dark(#d9d5cc,#2c2b28);--note:light-dark(#ebe8e1,#1b1a18);--red:light-dark(#55524b,#b9b4a9);--acc:light-dark(#a8482a,#e08a64);--wat:light-dark(#8fb3c9,#3d6a86);--watl:light-dark(#4f7f9c,#7fb0cf);--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:"IBM Plex Sans","Noto Sans TC","PingFang TC",sans-serif;--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--mute);display:flex;align-items:center;gap:4px;padding:0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;flex:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:12px 9px;white-space:nowrap;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono);letter-spacing:.12em;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+nav a.soon{opacity:.55}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+nav .fs{display:flex;gap:2px;flex:none}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);min-width:40px;height:30px;font:400 12px var(--mono);letter-spacing:.08em;cursor:pointer}
+nav button:hover{color:var(--ink);border-color:var(--mute)}
+#bar{position:fixed;top:0;left:0;height:1px;background:var(--ink);width:0;z-index:6}
+.cover{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,56px);padding:clamp(28px,5vw,72px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.cover figure{margin:0;max-width:420px;justify-self:center}
+.cover figure img{width:100%;height:auto;display:block;mix-blend-mode:multiply}
+.cover figcaption{font:400 11px/1.6 var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:8px}
+.cover h1{font-weight:300;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 6px;letter-spacing:.24em}
+.cover .en{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 22px}
+.cover p{margin:0 0 10px;color:var(--mute);max-width:34em}
+.go{display:inline-flex;align-items:center;margin:16px 8px 0 0;color:var(--ink);text-decoration:none;padding:12px 22px;border:1px solid var(--ink);font:400 13px var(--mono);letter-spacing:.12em;min-height:44px}
+.go:hover{background:var(--ink);color:var(--bg)}
+.go.q{border-color:var(--line);color:var(--mute)}
+@media(max-width:720px){.cover{grid-template-columns:minmax(0,1fr)}.cover figure{max-width:260px}}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap h2.sh{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.wrap .lede{color:var(--mute);max-width:40em;margin:0 0 20px}
+/* five samples */
+.five{border-top:1px solid var(--ink);padding-top:clamp(20px,3vw,32px)}
+.five ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.five a{display:grid;grid-template-rows:150px auto;text-decoration:none;border:1px solid var(--line);height:100%}
+.five a:hover{border-color:var(--ink)}
+.five .th{display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding:10px;overflow:hidden}
+.five .th img{max-height:130px;max-width:100%;mix-blend-mode:multiply}
+.five .tx{padding:10px 14px 14px}
+.five small{font:400 11px var(--mono);letter-spacing:.12em;color:var(--mute)}
+.five b{display:block;font-weight:500;font-size:17px;line-height:1.4;margin:2px 0 4px}
+.five span{font-size:14px;color:var(--mute);line-height:1.5;display:block}
+/* gallery */
+.gal{border-top:1px solid var(--ink);padding-top:clamp(20px,3vw,32px)}
+.ftr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px}
+.ftr button{font:400 12px var(--mono);letter-spacing:.08em;color:var(--mute);background:none;border:1px solid var(--line);min-height:36px;padding:0 12px;cursor:pointer}
+.ftr button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ftr button i{font-style:normal;opacity:.7;margin-left:.4em}
+.ftr input{font:400 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);min-height:36px;padding:0 10px;flex:1 1 180px;max-width:300px}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.cards a{display:grid;grid-template-rows:128px auto;text-decoration:none;border:1px solid var(--line);height:100%;position:relative}
+.cards a:hover{border-color:var(--ink)}
+.cards .th{display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);padding:8px;overflow:hidden}
+.cards .th img{max-height:112px;max-width:100%;mix-blend-mode:multiply}
+.cards .th.no{font:400 11px var(--mono);color:var(--mute);letter-spacing:.1em}
+.cards .tx{padding:8px 10px 10px}
+.cards small{font:400 10.5px var(--mono);letter-spacing:.1em;color:var(--mute)}
+.cards b{display:block;font-weight:500;font-size:15px;line-height:1.4;margin:2px 0 3px}
+.cards i{display:block;font:italic 400 11.5px/1.4 "Noto Serif",Georgia,serif;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.badge{position:absolute;top:6px;left:6px;font:400 10.5px var(--mono);letter-spacing:.08em;padding:1px 6px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.badge.ok{border-color:var(--ink);color:var(--ink)}
+.cards .empty{grid-column:1/-1;color:var(--mute);padding:20px 0}
+/* guide */
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.guide h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.guide h3{font-size:19px;font-weight:500;margin:1.6em 0 .5em;letter-spacing:.04em}
+.guide p{margin:0 0 12px}
+.guide strong{font-weight:500;box-shadow:inset 0 -.38em 0 light-dark(#e2ddd2,#2c2b28)}
+.guide .n{font-size:14px}
+.guide ul{margin:0 0 12px;padding-left:1.3em}.guide li{margin:0 0 6px}
+.fact{border-top:1px solid var(--ink);padding-top:12px;align-self:start}
+.fact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.fact dt{color:var(--mute);font:400 12px/2 var(--mono);letter-spacing:.1em}
+.fact dd{margin:0}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+/* reader */
+.read{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;font-size:var(--fs);line-height:1.9}
+.read .no,.dhead .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0}
+.read h2,.dhead h2{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.15;margin:4px 0 6px;letter-spacing:.06em}
+.read .orig{font:400 12px/1.8 var(--mono);letter-spacing:.1em;color:var(--mute);margin:0 0 28px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.read h3{font-size:1.15em;line-height:1.4;margin:2.2em 0 .7em;padding:.9em 0 0;border-top:1px solid var(--line);font-weight:500;letter-spacing:.04em}
+.read p{margin:0 0 1em;text-align:justify}
+.n{background:var(--note);border-left:1px solid var(--mute);padding:12px 16px;margin:0 0 1.2em;font-size:.86em;line-height:1.75;color:var(--mute)}
+.n b{font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink);margin-right:.8em}
+.lt{font-family:var(--mono);font-size:.84em;letter-spacing:.04em;padding:0 .12em;border-radius:2px;cursor:pointer;transition:background .15s}
+.lt.hl,.lt:hover{background:light-dark(#efd9c9,#4a2e22);color:var(--acc)}
+.pn{max-width:44em;margin:0 auto 56px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);padding:12px 16px;min-height:44px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--mute);font:400 11px var(--mono);letter-spacing:.14em}
+.pn .nx{text-align:right;grid-column:2}
+.pn .up{grid-column:1/-1;text-align:center}
+footer{color:var(--mute);border-top:1px solid var(--line);font:400 12px/1.8 var(--mono);padding:28px max(5vw,16px)}
+footer p{max-width:1180px;margin:0 auto}
+/* figures */
+.im{margin:1.6em 0 2em;padding:0}
+.im .imgs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 22px;padding:16px 10px 10px;border:1px solid var(--line)}
+.im img{display:block;max-width:100%;height:auto;max-height:440px;mix-blend-mode:multiply}
+.im figcaption{border:1px solid var(--line);border-top:0;padding:8px 14px;font:400 13px/1.6 var(--sans);color:var(--mute)}
+.im figcaption .lg{display:block;margin-top:4px;font-size:12px}
+.im figcaption .lg b{font:500 10.5px var(--mono);letter-spacing:.1em;color:var(--ink);margin-right:6px}
+:root[data-theme=dark] .im img,:root[data-theme=dark] .cards img,:root[data-theme=dark] .five img,:root[data-theme=dark] .cover img{filter:invert(1);mix-blend-mode:screen}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .im img,:root:not([data-theme=light]) .cards img,:root:not([data-theme=light]) .five img,:root:not([data-theme=light]) .cover img{filter:invert(1);mix-blend-mode:screen}}
+.soonbox{border:1px dashed var(--mute);padding:20px 22px;margin:0 0 2em;font:400 15px/1.8 var(--sans);color:var(--mute)}
+.soonbox b{color:var(--ink);font-weight:500}
+.read .eno p{font-family:"Noto Serif",Georgia,serif;text-align:left;font-size:.95em}
+/* device page */
+.dhead{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,48px) max(5vw,16px) 0}
+.dhead .en2{font:italic 400 15px/1.5 "Noto Serif",Georgia,serif;color:var(--mute);margin:0 0 12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.tags span{font:400 12px var(--sans);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.tags .cat{border-color:var(--ink)}
+.stage{max-width:1180px;margin:0 auto;padding:18px max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,32px);align-items:start}
+.stage .im{margin:0}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.sim{border:1px solid var(--ink);padding:12px 12px 14px;font:400 14px/1.6 var(--sans)}
+.simhd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 6px}
+.simhd b{font:500 12px var(--mono);letter-spacing:.14em}
+.simhd span{font:400 11px var(--mono);color:var(--mute);letter-spacing:.08em}
+.sim svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.simrd{display:flex;flex-direction:column;gap:2px;min-height:3.4em;margin:6px 0 8px;font-size:13.5px;color:var(--mute)}
+.simrd b{color:var(--ink);font:500 15px var(--mono)}
+.simctl .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.simctl button{font:400 13px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);min-height:40px;padding:0 12px;cursor:pointer}
+.simctl button:hover{border-color:var(--ink)}
+.simctl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.simctl .seg{display:inline-flex;flex-wrap:wrap}
+.simctl .seg button+button{border-left:0}
+.simctl .seg button[aria-pressed=true]{background:light-dark(#e2ddd2,#2c2b28);border-color:var(--ink)}
+.simctl .lbl{font:400 12px var(--mono);letter-spacing:.08em;color:var(--mute);margin-right:4px}
+.simctl .sm2{font:400 12px var(--mono);color:var(--mute);min-width:3em}
+.simctl input[type=range]{flex:1 1 140px;max-width:260px;accent-color:var(--acc);min-height:40px}
+.bars{display:grid;gap:4px;margin:2px 0 8px;font-size:12.5px;color:var(--mute)}
+.bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center}
+.bars i{display:block;height:8px;background:var(--mute);width:0;transition:width .12s}
+.bars i.win{background:var(--acc)}
+.bars b{font:400 12px var(--mono);color:var(--ink);text-align:right}
+.simtip{margin:0;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+/* svg classes */
+.sim .ln{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sim .ln.thick{stroke-width:4}.sim .ln.thin2{stroke-width:1;opacity:.6}.sim .ln.dash{stroke-dasharray:3 3}.sim .ln.plate{stroke-width:4}
+.sim .water{fill:var(--wat);opacity:.85}
+.sim .wline{stroke:var(--watl);stroke-width:1.5}
+.sim .tubeO{stroke:var(--ink);stroke-width:13;fill:none;stroke-linejoin:round}
+.sim .tubeI{stroke:var(--bg);stroke-width:9;fill:none;stroke-linejoin:round}
+.sim .tubeO.thin{stroke-width:9}.sim .tubeI.thin{stroke-width:5}
+.sim .tubeW{stroke:var(--wat);stroke-width:9;fill:none;stroke-linejoin:round}
+.sim .tubeW.thin{stroke-width:5}
+.sim .stream{stroke:var(--wat);stroke-width:3;fill:none;stroke-linecap:round}
+.sim .lb{font:500 15px var(--mono);fill:var(--ink);cursor:pointer;transition:fill .15s}
+.sim .lb.hl{fill:var(--acc);font-weight:700}
+.sim .sm{font:400 11px var(--sans);fill:var(--mute)}
+.sim .tick{stroke:var(--mute);stroke-width:1.5}
+.sim #outs g.on .tick{stroke:var(--acc);stroke-width:3}.sim #outs g.on .lb{fill:var(--acc)}
+.sim .holec{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.sim .arr{stroke:var(--acc);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sim .airdot{fill:var(--mute)}
+.sim .bubble{fill:none;stroke:var(--bg);stroke-width:1.2}
+.sim .birdb{fill:var(--ink);stroke:var(--ink);stroke-width:1}
+.sim .note{font:400 16px var(--sans);fill:var(--acc)}
+.sim .pivot{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.sim .lidc{fill:var(--ink)}
+.sim .coin{fill:light-dark(#b9a26a,#c9b37a);stroke:var(--ink);stroke-width:1}
+.sim .slot{stroke:var(--bg);stroke-width:4}
+.sim .hatch{stroke:var(--line);stroke-width:1}
+.sim .inside{fill:light-dark(#d9d4c8,#22211e)}
+.sim .statue{fill:light-dark(#bfb8a8,#3a3833);stroke:var(--mute);stroke-width:1}
+.sim .doorc{fill:light-dark(#c8a77e,#5e4a33);stroke:var(--ink);stroke-width:1.5}
+.sim .flame{fill:var(--acc);opacity:.85}
+.sim .rope{stroke:light-dark(#8a6d45,#b5926a);stroke-width:1.6;fill:none}
+.sim .lead{fill:var(--mute);stroke:var(--ink);stroke-width:1}
+.sim .axle{fill:var(--note);stroke:var(--ink);stroke-width:1.5}
+.sim .ball{fill:var(--note);stroke:var(--ink);stroke-width:2}
+.sim .mer{stroke:var(--ink);stroke-width:1;fill:none}
+.sim .bowlrim{fill:var(--note)}
+.sim .steam{stroke:light-dark(#fff,#bbb);stroke-width:3;fill:none;stroke-dasharray:4 8}
+.sim .nozO{stroke:var(--ink);stroke-width:7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sim .nozI{stroke:var(--note);stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sim .mouth{fill:var(--ink)}
+.sim .puff{fill:light-dark(#9a968d,#cfcac0)}
+.sim .nozIn{stroke:var(--ink);stroke-width:3;fill:none;stroke-linejoin:round}
+.sim .jet{stroke:var(--mute);stroke-width:2;stroke-dasharray:2 3}
+.sim .force{stroke:var(--acc);stroke-width:2.2}.sim .forcehead{fill:var(--acc)}
+/* today & qs */
+.today{display:grid;gap:10px;margin:0 0 1.4em}
+.today div{border:1px solid var(--line);padding:12px 16px;font-size:.9em;line-height:1.75}
+.today b{display:block;font:500 13px var(--sans);letter-spacing:.04em;margin-bottom:2px}
+.qs details{border-bottom:1px solid var(--line);padding:10px 0;font-size:.92em}
+.qs summary{cursor:pointer;font-weight:500;list-style-position:outside}
+.qs details p{margin:.5em 0 0;color:var(--mute);text-align:left}
+.qs summary::marker{color:var(--mute)}
+@media(max-width:560px){nav{padding:0 6px}nav a{padding:12px 7px;letter-spacing:.04em}nav button{min-width:34px;padding:0 4px}.bars div{grid-template-columns:7em minmax(0,1fr) 4.6em}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="頁面"><a class="shelf" href="/book/" title="回到書櫃 tosaint.com/book">← 書櫃</a><div class="scroll" id="nav"></div><div class="fs"><button id="sm" aria-label="縮小字級">A−</button><button id="lg" aria-label="放大字級">A+</button></div></nav>
+<main id="reader"></main>
+<footer><p>英文原文與插圖：The Pneumatics of Hero of Alexandria, translated and edited by Bennet Woodcroft（London, 1851；Project Gutenberg 電子書 #77400，古騰堡計畫標示為美國公有領域，美國以外地區請自行確認）。中文譯文、編按、古今對照與動態剖面以 AI 輔助製作；動態剖面照原書圖的結構重繪，數值只是示意。</p></footer>
+<script src="data.js"></script>
+<script src="bi.js"></script>
+<script src="sim.js"></script>
+<script>
+(()=>{
+const H=window.HERO,D={};H.devs.forEach(d=>D[d.n]=d);
+const CAT=Object.fromEntries(H.cats);
+const FIVE=[1,14,21,37,50];
+const BLURB={1:'先吸一口，水就會翻過管頂一直流。出口高低決定流到哪裡為止。',14:'倒水進密閉的底座，被擠出的空氣讓小鳥吹哨。',21:'投下硬幣，槓桿提起盒蓋，流出一份聖水。',37:'祭壇點火，地下的空氣與水讓廟門自己打開。',50:'蒸汽從兩根彎管噴出，球就轉起來。'};
+const views=['home','guide','list','intro',...H.devs.map(d=>'d'+d.n)];
+const label=v=>v==='home'?'首頁':v==='guide'?'導讀':v==='list'?'圖鑑':v==='intro'?'希羅的序論':`No.${v.slice(1)}　${D[+v.slice(1)].zh}`;
+document.getElementById('nav').innerHTML=[['home','首頁'],['guide','導讀'],['list','圖鑑'],...FIVE.map(n=>['d'+n,'No.'+n]),['intro','序論']].map(([v,t])=>`<a href="#${v}"${v==='intro'?' class="soon"':''}>${t}</a>`).join('');
+const bi=(tag,zh,en,cls='')=>`<div class="bi${cls?' '+cls:''}"><${tag} class="zh">${zh}</${tag}><${tag} class="en" lang="en">${en}</${tag}></div>`;
+const src=f=>f==='013'?'img/013.jpg':`img/fig${f}.jpg`;
+const fname=f=>f==='013'?'1a':String(+f);
+function figure(d,fs){return `<figure class="im"><div class="imgs">${fs.map(f=>`<img src="${src(f)}" loading="lazy" alt="原書圖 ${fname(f)}${d.figcap&&d.figcap[f]?'：'+d.figcap[f].replace(/^圖\s*\S+\s*/,''):''}">`).join('')}</div><figcaption>${fs.map(f=>`<div>${d.figcap&&d.figcap[f]?d.figcap[f]:'原書圖 '+fname(f)}${d.legend&&d.legend[f]?`<span class="lg"><b>圖中字母</b>${d.legend[f]}</span>`:''}</div>`).join('')}</figcaption></figure>`;}
+function card(d){const f=d.figs[0];return `<li data-c="${d.cat}" data-k="${(d.n+' '+d.zh+' '+d.en).toLowerCase()}"${d.done?' data-done="1"':''}><a href="#d${d.n}"><span class="badge${d.done?' ok':''}">${d.done?'完整':'製作中'}</span><span class="th${f?'':' no'}">${f?`<img src="t/fig${f}.jpg" loading="lazy" alt="">`:'原書無圖'}</span><span class="tx"><small>No.${d.n} · ${CAT[d.cat]}</small><b>${d.zh}</b><i lang="en">${d.en}</i></span></a></li>`;}
+function home(){
+ const cnt={};H.devs.forEach(d=>cnt[d.cat]=(cnt[d.cat]||0)+1);
+ return `<header class="cover"><figure><img src="img/cover.jpg" alt="1851 年英譯本的裝飾封面，題字 Inventions of the Ancients, Hero of Alexandria"><figcaption>1851 年英譯本的封面：「古人的發明」</figcaption></figure><div>
+<h1>希羅機關圖鑑</h1><p class="en">The Pneumatics of Hero of Alexandria · 1851</p>
+<p>兩千年前，亞歷山卓的希羅把當時所知的機關寫成一本書：會自己流的虹吸、投幣才出水的聖水器、點火就開的廟門、用蒸汽轉動的球……一共 78 個裝置，全靠水、空氣、火和重量運作。</p>
+<p>本版把每個裝置做成一張圖鑑卡：中英對照的原文、原書圖、會動的剖面，再接上今天看得到的東西。這是樣本，先完成 5 個代表裝置。</p>
+<a class="go" href="#d1">從 No.1 虹吸開始</a><a class="go q" href="#guide">先讀導讀</a></div></header>
+<div class="wrap five"><h2 class="sh">先看這五個</h2><p class="lede">每一個都附完整中英對照、原書圖、可以操作的動態剖面、古今對照和三題課堂提問。</p><ol>
+${FIVE.map(n=>{const d=D[n];return `<li><a href="#d${n}"><span class="th"><img src="t/fig${d.figs[0]}.jpg" alt=""></span><span class="tx"><small>No.${n} · ${CAT[d.cat]}</small><b>${d.zh}</b><span>${BLURB[n]}</span></span></a></li>`}).join('')}</ol></div>
+<div class="wrap gal" id="gal"><h2 class="sh">全部 78 個裝置</h2><p class="lede">標題都已翻好。標「完整」的可以點進去操作，標「製作中」的先提供原書圖和英文原文。</p>
+<div class="ftr" role="group" aria-label="依類別篩選"><button data-f="all" aria-pressed="true">全部<i>78</i></button>${H.cats.map(([k,z])=>`<button data-f="${k}" aria-pressed="false">${z}<i>${cnt[k]}</i></button>`).join('')}<button data-f="done" aria-pressed="false">只看完整<i>5</i></button><input id="q" type="search" placeholder="搜尋編號、中文或英文" aria-label="搜尋裝置"></div>
+<ol class="cards" id="cards">${H.devs.map(card).join('')}<li class="empty" hidden>沒有符合的裝置。</li></ol></div>`;}
+function bindGal(R){
+ const bs=[...R.querySelectorAll('.ftr button')],q=R.querySelector('#q'),lis=[...R.querySelectorAll('#cards li[data-c]')],em=R.querySelector('#cards .empty');
+ let st={f:'all',q:''};try{st=Object.assign(st,JSON.parse(sessionStorage.getItem('he-filter')||'{}'))}catch(e){}
+ function ap(){bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.f));q.value=st.q;const t=st.q.trim().toLowerCase();let k=0;
+  lis.forEach(li=>{const ok=(st.f==='all'||(st.f==='done'?li.dataset.done:li.dataset.c===st.f))&&(!t||li.dataset.k.includes(t)||('no.'+li.dataset.k).includes(t));li.hidden=!ok;if(ok)k++});em.hidden=k>0;
+  try{sessionStorage.setItem('he-filter',JSON.stringify(st))}catch(e){}}
+ bs.forEach(b=>b.onclick=()=>{st.f=b.dataset.f;ap()});q.oninput=()=>{st.q=q.value;ap()};ap();}
+function guide(){return `<div class="wrap guide"><div>
+<p class="no" style="font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0">導讀 · INTRODUCTION</p>
+<h2>這本書是什麼</h2>
+<p>《氣動學》（Pneumatica）是古希臘工程師、數學家<strong>亞歷山卓的希羅</strong>（Hero of Alexandria，也譯作海龍）留下來的著作。書裡記了 78 個裝置，從最簡單的虹吸，到投幣出水、點火開門、蒸汽轉球。它們大多是放在神廟、宴會裡讓人驚奇的機關，背後用的都是空氣、水、熱和重量。</p>
+<p>希羅在序論裡先講道理：空氣是一種物體，會佔空間、能被壓縮；物體的微粒之間有細小的空隙；熱會讓物質膨脹。然後一個裝置接一個裝置，說明怎麼做、為什麼會動。書中的解釋有些今天已經改寫，例如他說「自然不容許連續的真空」，今天用<strong>大氣壓</strong>來解釋；但裝置本身大多照著做就會動。</p>
+<h3>希羅是誰</h3>
+<p>關於希羅本人，能確定的事不多。他在埃及的亞歷山卓工作，那裡有當時最大的圖書館和學術中心。他的年代曾經眾說紛紜，1851 年的英譯者認為他活在公元前二世紀；今天多數學者根據他在《照準儀》（Dioptra）裡提到的一次月食，推定那是公元 62 年的月食，因此把他放在<strong>公元一世紀</strong>。</p>
+<p>他留下的書不只這一本，還有講自動人偶劇場的《自動機》、講投石機與弩砲的《造弩術》、只有阿拉伯文譯本傳下來的《力學》、講測量和面積的《度量》，以及講測量儀器的《照準儀》。數學課本裡用三邊長求三角形面積的「<strong>海龍公式</strong>」，就出自《度量》。</p>
+<p>比他更早的亞歷山卓工程師克特西比烏斯（Ctesibius）發明了壓力泵和水風琴。一般認為生活在公元七世紀的「小希羅」記載，希羅是克特西比烏斯的學生，但沒有其他證據可以證實。希羅書裡的不少裝置可能是整理前人的發明，書中沒有一一註明哪些是他自己的。</p>
+<h3>這個英譯本從哪裡來</h3>
+<p>本版用的英文是 1851 年在倫敦出版的譯本。編者 Bennet Woodcroft 是倫敦大學學院的機械學教授，他也寫過蒸汽船發展史，希羅的汽轉球（No.50）常被當作最早的蒸汽動力例子。希臘文的翻譯由倫敦大學學院的 J. G. Greenwood 負責，他剛受聘為曼徹斯特歐文斯學院的希臘與羅馬語文教授。這個譯本題獻給亞伯特親王，裝飾封面題字是「古人的發明」。</p>
+<p>Woodcroft 在序裡說，他比對了四份手抄本和三種印本：各版本裡負責運作的機構大致相同，外面容器的樣子卻差很多，所以插圖是從各版本中挑最好的重新畫成。只有第 78 個裝置在所有版本都缺圖，現在的兩張圖是依內文的描述補畫的。</p>
+<p>譯者序也交代了這本書在歐洲流傳的經過：最早印行的是義大利文譯本，1575 年出現 Commandine 的拉丁文譯本，流傳最廣；希臘文原文要到 1693 年才在巴黎印出。英譯本參考了大英博物館收藏的手抄本，補回印本漏掉的句子。</p>
+<aside class="n"><b>編按</b>譯者序寫最早的義大利文譯本是「Aleotti，波隆那，1547 年」。這個年份有誤：Aleotti 生於 1546 年，他的義大利文譯本在 1589 年出版。</aside>
+<h3>怎麼讀這本圖鑑</h3>
+<ul>
+<li><strong>中英對照</strong>：中文是逐段翻譯，英文是 1851 年譯本的原文。下方工具列可以切換「中主英輔、EN 主、只看中文、EN only」，也能朗讀。</li>
+<li><strong>字母對照</strong>：希羅用字母標出每個零件。文中的字母（例如 <span class="lt">A B C</span>）滑過或點一下，原書圖說和動態剖面上的同一個字母會一起亮起來。</li>
+<li><strong>動態剖面</strong>：照原書圖的結構重畫，可以操作。尺寸、溫度、流量都是示意值，原書沒有寫的細節，在灰底「編按」說明我們怎麼推想。</li>
+<li><strong>古今對照與課堂提問</strong>：只寫確定的事；每題提問都附參考答案，點開才看得到。</li>
+</ul>
+<h3>在課堂上怎麼用</h3>
+<p>每個裝置都可以照「先猜、再動手、再讀原文」的順序：先只給學生看原書圖，猜它怎麼動；再操作動態剖面驗證；最後讀希羅自己的說明，比較他的解釋和今天的解釋。很多裝置也很適合用寶特瓶、吸管、氣球做出簡易版本。</p>
+</div><aside class="fact"><dl>
+<dt>原著</dt><dd>Πνευματικά（Pneumatica，氣動學），亞歷山卓的希羅，約公元一世紀</dd>
+<dt>英譯本</dt><dd>The Pneumatics of Hero of Alexandria, from the Original Greek</dd>
+<dt>譯者・編者</dt><dd>J. G. Greenwood 譯；Bennet Woodcroft 編</dd>
+<dt>出版</dt><dd>倫敦，1851 年</dd>
+<dt>內容</dt><dd>希羅的序論，加上 78 個裝置、79 幅圖；英文約 2.9 萬字</dd>
+<dt>本版性質</dt><dd>逐段翻譯。中文為譯文，<strong>英文為 1851 年英譯本原文</strong>（不是希臘文原文）。</dd>
+<dt>英文來源</dt><dd>Project Gutenberg 電子書 #77400</dd>
+<dt>授權</dt><dd>古騰堡計畫標示本書在美國屬公有領域，美國以外請依當地法律自行確認。中文譯文以 AI 輔助完成。</dd>
+<dt>樣本範圍</dt><dd>導讀、78 張圖鑑卡（標題已譯），以及 No.1、14、21、37、50 五個完整裝置；希羅的序論與其餘 73 個裝置製作中。</dd>
+</dl></aside></div>`;}
+function intro(){return `<article class="read"><p class="no">INTRODUCTION</p>${bi('h2','希羅的序論','Introduction','ttl')}<p class="orig">英文約 3,800 字 · 講空氣、真空與熱的基本道理</p>
+<div class="soonbox"><b>中文翻譯製作中。</b><br>希羅在這篇序論裡說明空氣是有形的物體、會被壓縮，物體的微粒之間有細小的空隙，以及熱會讓物質膨脹。下面先放英文原文。</div>
+<div class="eno">${H.intro.map(p=>`<p lang="en">${p}</p>`).join('')}</div></article>`;}
+function dev(n){const d=D[n];
+ const head=`<header class="dhead"><p class="no">No.${n} · ${CAT[d.cat]}</p><h2>${d.zh}</h2><p class="en2" lang="en">${d.en}</p>${d.done?`<div class="tags"><span class="cat">${CAT[d.cat]}</span>${d.tags.map(t=>`<span>${t}</span>`).join('')}</div>`:''}</header>`;
+ if(!d.done){return head+`<article class="read"><p class="orig">英文約 ${d.w.toLocaleString()} 字 · ${d.figs.length?'原書圖 '+d.figs.map(fname).join('、'):'原書沒有附圖'}</p>
+<div class="soonbox"><b>這個裝置還在製作中。</b><br>完整版會比照 No.1、14、21、37、50：逐段中英對照、會動的剖面、古今對照和課堂提問。下面先放原書圖和英文原文。</div>
+${d.figs.length?figure(d,d.figs):''}<div class="eno">${d.paras.map(p=>`<p lang="en">${p}</p>`).join('')}</div></article>`;}
+ let body='';d.blocks.forEach(b=>{if(b[0]==='p')body+=bi('p',b[1],b[2]);else if(b[0]==='n')body+=`<aside class="n"><b>編按</b>${b[1]}</aside>`;else if(b[0]==='f')body+=figure(d,b[1]);});
+ return head+`<section class="stage">${figure(d,d.lead)}<div class="sim" id="sim"></div></section>
+<article class="read"><p class="orig">原文 · 英文約 ${d.w.toLocaleString()} 字 · 文中字母可以點，圖上同一個字母會亮起來</p>${body}
+<h3>古今對照</h3><div class="today">${d.today.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+<h3>課堂提問</h3><div class="qs">${d.qs.map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('')}</div></article>`;}
+let unmount=null;
+function hlBind(R){
+ const svg=()=>R.querySelector('#sim svg');
+ const set=(ls,on)=>{const s=svg();if(s)s.querySelectorAll('.lb').forEach(t=>t.classList.toggle('hl',on&&ls.includes(t.dataset.l)));
+  R.querySelectorAll('.read .lt').forEach(sp=>sp.classList.toggle('hl',on&&sp.textContent.split(/\s+/).some(x=>ls.includes(x))));};
+ let tmr=0;
+ R.addEventListener('mouseover',e=>{const t=e.target.closest('.lt,.sim .lb');if(!t)return;const ls=t.classList.contains('lt')?t.textContent.trim().split(/\s+/):[t.dataset.l];set(ls,1);});
+ R.addEventListener('mouseout',e=>{if(e.target.closest('.lt,.sim .lb'))set([],0);});
+ R.addEventListener('click',e=>{const t=e.target.closest('.lt');if(!t)return;e.stopPropagation();const ls=t.textContent.trim().split(/\s+/);set(ls,1);clearTimeout(tmr);tmr=setTimeout(()=>set([],0),2500);
+  const s=R.querySelector('#sim');if(s&&matchMedia('(max-width:820px)').matches){const r=s.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-40)s.scrollIntoView({block:'center',behavior:'smooth'})}},true);
+}
+function show(){
+ let v=location.hash.slice(1)||'home';if(!views.includes(v))v='home';
+ if(unmount){try{unmount()}catch(e){}unmount=null}
+ const R=document.getElementById('reader');
+ const navv=v==='list'?'list':v;
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+navv));
+ const cur=document.querySelector('#nav a[aria-current]');if(cur)cur.scrollIntoView({inline:'nearest',block:'nearest'});
+ let html;
+ if(v==='home'||v==='list')html=home();
+ else if(v==='guide')html=guide()+`<div class="pn"><a href="#home"><small>上一頁</small>首頁</a><a class="nx" href="#d1"><small>下一頁</small>No.1　彎管虹吸</a></div>`;
+ else if(v==='intro')html=intro()+`<div class="pn"><a href="#guide"><small>上一頁</small>導讀</a><a class="nx" href="#d1"><small>下一頁</small>No.1　彎管虹吸</a></div>`;
+ else{const n=+v.slice(1),pv=D[n-1]?'d'+(n-1):'intro',nx=D[n+1]?'d'+(n+1):null;
+  html=dev(n)+`<div class="pn"><a href="#${pv}"><small>上一個</small>${label(pv)}</a>${nx?`<a class="nx" href="#${nx}"><small>下一個</small>${label(nx)}</a>`:''}<a class="up" href="#list"><small>回到</small>全部 78 個裝置</a></div>`;}
+ R.innerHTML=html;
+ if(v==='home'||v==='list')bindGal(R);
+ if(v[0]==='d'){const n=+v.slice(1);const host=R.querySelector('#sim');if(host&&window.SIMS&&SIMS[n]){try{unmount=SIMS[n](host)}catch(e){host.innerHTML='<p class="simtip">動態剖面載入失敗，請重新整理頁面。</p>';console.error(e)}}}
+ if(window.BI)BI(v,R);
+ if(v==='list'){const g=document.getElementById('gal');if(g){g.scrollIntoView();prog();return}}
+ window.scrollTo(0,0);prog();}
+function prog(){const h=document.documentElement,m=h.scrollHeight-h.clientHeight;document.getElementById('bar').style.width=(m>0?h.scrollTop/m*100:0)+'%';}
+let fs=18;try{fs=+localStorage.getItem('he-fs')||18}catch(e){}
+function setfs(d){fs=Math.min(24,Math.max(15,fs+d));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('he-fs',fs)}catch(e){}}
+setfs(0);
+document.getElementById('sm').onclick=()=>setfs(-1);document.getElementById('lg').onclick=()=>setfs(1);
+hlBind(document.getElementById('reader'));
+addEventListener('hashchange',show);addEventListener('scroll',prog,{passive:true});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button'))return;const v=location.hash.slice(1);if(!/^d\d+$/.test(v))return;const n=+v.slice(1);if(e.key==='ArrowRight'&&D[n+1])location.hash='d'+(n+1);if(e.key==='ArrowLeft'&&D[n-1])location.hash='d'+(n-1);});
+show();
+})();
+</script>
+</body>
+</html>

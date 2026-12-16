@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>nav a.shelf{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 2px;margin-right:6px;border-right:1px solid currentColor;border-radius:0;background:none!important;color:inherit;opacity:.8;text-decoration:none;font:400 13px "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}nav a.shelf:hover{opacity:1}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實用發明的故事 中英對照・互動樣本</title>
+<meta name="claude:search" content="S. E. Forman《Stories of Useful Inventions》（實用發明的故事，1911）中英對照互動電子書樣本。第十四章「時鐘」逐段全譯，附原書插圖、編按、發明時間軸、擒縱器與擺錘原理動畫、古今對照與課堂提問學習單。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191b);--ink:light-dark(#1c1d1f,#e9e6e1);--mute:light-dark(#5d6266,#a3a8ac);--red:light-dark(#b3261e,#ff6b5e);--acc:var(--red);--line:light-dark(#e3e1dd,#2e3337);--note:light-dark(#f6f3ee,#1f2427);--hl:light-dark(#f3e3d8,#3a2a26);--fs:18px;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--mute);display:flex;align-items:center;gap:4px;padding:0 max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;flex:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:12px 9px;white-space:nowrap;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono);letter-spacing:.1em;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+nav a.soon{opacity:.5}
+nav a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+nav .fs{display:flex;gap:2px;flex:none}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);min-width:40px;height:32px;font:400 12px var(--mono);letter-spacing:.06em;cursor:pointer}
+nav button:hover{color:var(--ink);border-color:var(--mute)}
+#bar{position:fixed;top:0;left:0;height:2px;background:var(--red);width:0;z-index:6}
+/* 封面 */
+.cover{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(18px,4vw,60px);padding:clamp(28px,5vw,72px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.cover figure{margin:0;max-width:380px}
+.cover figure img{width:100%;height:auto;display:block;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.cover figcaption{font:400 11px/1.6 var(--mono);letter-spacing:.08em;color:var(--mute);margin-top:10px}
+.cover h1{font-weight:300;font-size:clamp(38px,6.4vw,62px);line-height:1.08;margin:0 0 8px;letter-spacing:.18em}
+.cover .en{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 22px}
+.cover p{margin:0 0 10px;color:var(--mute);max-width:34em}
+.cover .go{display:inline-flex;align-items:center;margin-top:16px;color:var(--bg);background:var(--red);text-decoration:none;padding:12px 22px;font:500 14px var(--sans);letter-spacing:.08em;min-height:44px}
+.cover .go:hover{filter:brightness(1.08)}
+@media(max-width:720px){.cover{grid-template-columns:minmax(0,1fr)}.cover figure{max-width:240px}}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.guide h2,.toc h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.guide p{margin:0 0 12px}
+.guide strong{font-weight:500;box-shadow:inset 0 -.38em 0 var(--hl)}
+.guide ul{margin:0 0 12px;padding-left:1.2em}.guide li{margin:0 0 6px}
+.fact{border-top:2px solid var(--red);padding-top:12px}
+.fact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.fact dt{color:var(--mute);font:400 12px/2 var(--mono);letter-spacing:.1em}
+.fact dd{margin:0}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.toc{border-top:1px solid var(--ink)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
+.toc li a{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:4px 10px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line)}
+.toc li a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.toc .k{grid-row:span 2;font:300 28px/1 "Noto Serif TC",serif;color:var(--mute)}
+.toc b{font-size:18px;font-weight:500}
+.toc i{font:400 12px var(--mono);font-style:normal;color:var(--mute);letter-spacing:.04em;margin-left:.5em}
+.toc small{color:var(--mute);font-size:14px;line-height:1.5}
+.toc small .s{color:var(--red);border:1px solid var(--red);padding:0 5px;margin-left:6px;font:400 11px var(--mono);letter-spacing:.08em}
+.toc li.soon a{opacity:.6}
+.toc li.on .k{color:var(--red)}
+/* 閱讀 */
+.read{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;font-size:var(--fs);line-height:1.9}
+.read .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--red);margin:0}
+.read h2{font-weight:300;font-size:clamp(32px,5vw,46px);line-height:1.12;margin:4px 0 6px;letter-spacing:.06em}
+.read .orig{font:400 12px/1.8 var(--mono);letter-spacing:.1em;color:var(--mute);margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
+.read p{margin:0 0 1em;text-align:justify}
+.read .zh i{font-style:normal;font-weight:500;font-family:var(--sans)}
+.read sup{font:500 .62em var(--mono);color:var(--red);margin-left:1px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;font:400 13px var(--sans)}
+.jump a{text-decoration:none;border:1px solid var(--line);padding:6px 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.jump a:hover{border-color:var(--red);color:var(--red)}
+.jump a span{font:400 10px var(--mono);color:var(--mute);letter-spacing:.1em}
+.n{background:var(--note);border-left:2px solid var(--red);padding:12px 16px;margin:-.3em 0 1.3em;font:400 .8em/1.8 var(--sans);color:var(--mute)}
+.n b{font:500 11px var(--mono);letter-spacing:.14em;color:var(--red);margin-right:.8em}
+.poem .zh,.poem .en{padding-left:2em;line-height:1.85}
+.poem .en{font-style:italic}
+.flash{animation:fl 1.8s ease-out}@keyframes fl{0%{box-shadow:0 0 0 10px var(--hl);background:var(--hl)}100%{box-shadow:0 0 0 10px transparent}}
+.pn{max-width:44em;margin:0 auto 56px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);padding:12px 16px;min-height:44px}
+.pn a:hover{border-color:var(--ink)}
+.pn small{display:block;color:var(--mute);font:400 11px var(--mono);letter-spacing:.14em}
+.pn .nx{text-align:right;grid-column:2}
+footer{color:var(--mute);border-top:1px solid var(--line);font:400 12px/1.8 var(--mono);padding:28px max(5vw,16px)}
+footer p{max-width:1180px;margin:0 auto}
+/* 插圖 */
+.im{margin:1.6em 0 2em;padding:0}
+.im .imgs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 26px;padding:18px 10px 12px;border:1px solid var(--line);background:#fff}
+.im .it{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.im img{display:block;max-width:100%;height:auto}
+.im .lb{font:400 11px var(--mono);letter-spacing:.12em;color:#6b6b6b}
+.im figcaption{border:1px solid var(--line);border-top:0;padding:8px 14px;font:400 13px/1.6 var(--sans);color:var(--mute)}
+.im figcaption div{display:flex;gap:12px;align-items:baseline}
+.im figcaption span.k{flex:none;font:500 11px/1.6 var(--mono);letter-spacing:.12em;color:var(--ink)}
+.im figcaption .en{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-size:12.5px}
+:root[data-theme=dark] .im .imgs{filter:invert(.88) hue-rotate(180deg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .im .imgs{filter:invert(.88) hue-rotate(180deg)}}
+:root[data-bi=zh1] .im figcaption .en,:root[data-bi=en1] .im figcaption .zh{display:none}
+/* 時間軸 */
+.tl{margin:0 calc(-1*max(5vw,16px)) 30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--note);font-family:var(--sans)}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px max(5vw,16px) 0}
+.tl-h b{font-weight:500;font-size:15px;letter-spacing:.06em}
+.tl-h span{font:400 11px var(--mono);color:var(--mute);letter-spacing:.08em}
+.tl-s{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:10px max(5vw,16px) 14px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tl-era{flex:none;display:flex;flex-direction:column}
+.tl-era>small{font:500 11px var(--mono);letter-spacing:.14em;color:var(--red);padding:0 0 6px 2px;border-bottom:2px solid var(--red);margin-right:2px}
+.tl-era:nth-child(2)>small{color:var(--ink);border-color:var(--ink)}
+.tl-era:nth-child(3)>small{color:var(--mute);border-color:var(--mute)}
+.tl-era>div{display:flex}
+.tl button{flex:none;width:122px;text-align:left;background:none;border:0;border-left:1px solid var(--line);padding:8px 10px 4px;cursor:pointer;color:var(--ink);font:inherit;scroll-snap-align:start;position:relative;min-height:84px}
+.tl button::before{content:"";position:absolute;left:-5px;top:-6px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.tl button:hover{background:var(--bg)}
+.tl button.cur::before{background:var(--red);border-color:var(--red)}
+.tl button.cur{background:var(--bg)}
+.tl button .y{display:block;font:500 12px var(--mono);letter-spacing:.04em;color:var(--red)}
+.tl button .z{display:block;font-size:13.5px;line-height:1.4;margin-top:2px}
+.tl button .e{display:block;font:italic 11px/1.35 "Noto Serif",Georgia,serif;color:var(--mute);margin-top:2px}
+.tl button.now .y{color:var(--mute)}
+:root[data-bi=zh1] .tl .e{display:none}
+.tl-n{margin:0;padding:0 max(5vw,16px) 12px;font-size:12.5px;color:var(--mute);line-height:1.6}
+/* 古今對照 */
+.gk{margin:2.6em 0 1em;font-family:var(--sans);font-size:.88em}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:2px solid var(--red);padding-top:14px;margin-bottom:16px}
+.sh h3{margin:0;font-weight:400;letter-spacing:.06em;font-size:1.55em;font-family:"Noto Serif TC",serif}
+.sh span{font:400 11px var(--mono);letter-spacing:.14em;color:var(--mute)}
+.gk ol{list-style:none;margin:0;padding:0}
+.gk li{display:grid;grid-template-columns:minmax(0,.8fr) 28px minmax(0,1.5fr);gap:4px 10px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.gk .then b,.gk .now b{display:block;font-weight:500;font-size:1.05em;line-height:1.4}
+.gk .then small,.gk .now small{display:block;font:400 10.5px var(--mono);letter-spacing:.12em;color:var(--mute);margin-bottom:2px}
+.gk .then a{font-size:.85em;color:var(--mute)}
+.gk .ar{color:var(--red);font:400 18px var(--mono);text-align:center;padding-top:14px}
+.gk .now p{margin:4px 0 0;text-align:left;line-height:1.75;color:var(--ink)}
+@media(max-width:560px){.gk li{grid-template-columns:minmax(0,1fr)}.gk .ar{display:none}.gk .now{border-left:2px solid var(--red);padding-left:10px}}
+.gk .src{color:var(--mute);font-size:.86em;margin-top:10px}
+.soonbox{border:1px dashed var(--mute);padding:20px 22px;margin:0 0 2em;font:400 15px/1.8 var(--sans);color:var(--mute)}
+.soonbox b{color:var(--ink);font-weight:500}
+@media(max-width:560px){nav{padding:0 6px}nav a{padding:12px 7px;letter-spacing:.04em}nav button{min-width:34px;padding:0 4px}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav class="sans" aria-label="章節"><a class="shelf" href="/book/" title="回到書櫃 tosaint.com/book">← 書櫃</a><div class="scroll" id="nav"></div><div class="fs"><button id="th" aria-label="切換深淺色" title="深淺色">◐</button><button id="sm" aria-label="縮小字級">A−</button><button id="lg" aria-label="放大字級">A+</button></div></nav>
+<main id="reader"></main>
+<footer><p>英文原文與插圖：S. E. Forman, Stories of Useful Inventions（New York: The Century Co., 1911；Project Gutenberg 電子書 #41219，古騰堡計畫標示為美國公有領域，美國以外地區請依當地法律自行確認）。中文譯文、編按、時間軸、古今對照、動畫與課堂提問以 AI 輔助製作。</p></footer>
+<script src="book.js"></script>
+<script src="bi.js"></script>
+<script src="esc.js"></script>
+<script src="quiz.js"></script>
+<script>
+(()=>{
+const B=window.BOOK;
+const CH=[['火柴','The Match',3,8],['爐子','The Stove',13,9],['燈','The Lamp',28,10],['鍛爐','The Forge',38,10],['蒸汽機','The Steam-Engine',54,11],['犁','The Plow',73,14],['收割機','The Reaper',85,14],['磨坊','The Mill',97,14],['織布機','The Loom',109,12],['房屋','The House',123,16],['車','The Carriage',144,16],['車（續）','The Carriage (Continued)',156,10],['船','The Boat',166,18],['時鐘','The Clock',187,12],['書','The Book',203,11],['通訊','The Message',222,14]];
+const SAMPLE=14;
+const NUM='一二三四五六七八九十'.split('');const cn=n=>n<=10?NUM[n-1]:n<20?'十'+NUM[n-11]:'';
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'];
+const views=['home',...CH.map((_,i)=>'ch'+(i+1))];
+const name=v=>v==='home'?'封面與目錄':`第${cn(+v.slice(2))}章　${CH[+v.slice(2)-1][0]}`;
+document.getElementById('nav').innerHTML=views.map(v=>`<a href="#${v}"${v!=='home'&&v!=='ch'+SAMPLE?' class="soon"':''}>${v==='home'?'封面':cn(+v.slice(2))}</a>`).join('');
+const bi=(tag,zh,en,cls='',u='')=>`<div class="bi${cls?' '+cls:''}"${u?` data-u="${u}" id="${u}"`:''}><${tag} class="zh">${zh}</${tag}><${tag} class="en" lang="en">${en}</${tag}></div>`;
+function figs(ns){return `<figure class="im"><div class="imgs">${ns.map(n=>{const f=B.fig[n],s=f[2],w=Math.round(s[0]*(s[0]<120?1.5:1.25));return `<div class="it"><img src="img/c${String(n).padStart(2,'0')}.jpg" width="${s[0]}" height="${s[1]}" style="width:${w}px" loading="lazy" alt="圖 ${n}：${f[0]}"><span class="lb">FIG. ${n}</span></div>`}).join('')}</div><figcaption>${ns.map(n=>`<div><span class="k">圖 ${n}</span><span><span class="zh">${B.fig[n][0]}</span> <span class="en" lang="en">${B.fig[n][1]}</span></span></div>`).join('')}</figcaption></figure>`;}
+function blocks(list){return list.map(b=>{const t=b[0];
+ if(t==='p')return bi('p',b[2],b[3],'',b[1]);
+ if(t==='poem')return bi('p',b[2],b[3],'poem','poem');
+ if(t==='n')return `<aside class="n"><b>編按</b>${b[1]}</aside>`;
+ if(t==='f')return figs(b[1]);
+ if(t==='anim')return `<div id="anim">${ESC.card()}</div>`;
+ return '';}).join('');}
+function timeline(){const eras={};B.tl.forEach(x=>(eras[x[0]]=eras[x[0]]||[]).push(x));
+ const lab={'原始':'原始時期 · 西元前 5000 年以前','古代':'古代 · 前 5000 年到西元 476 年','近代':'近代 · 476 年以後'};
+ return `<section class="tl" aria-label="發明時間軸"><div class="tl-h"><b>時鐘的時間軸</b><span>點一個節點，跳到那一段</span></div><div class="tl-s">${Object.keys(eras).map(k=>`<div class="tl-era"><small>${lab[k]}</small><div>${eras[k].map(x=>`<button data-go="${x[4]}"><span class="y">${x[1]}</span><span class="z">${x[2]}</span><span class="e" lang="en">${x[3]}</span></button>`).join('')}${k==='近代'?`<button class="now" data-go="gk"><span class="y">今天</span><span class="z">到今天變成什麼</span><span class="e" lang="en">Then & now</span></button>`:''}</div></div>`).join('')}</div><p class="tl-n">時期劃分照作者前言的說法。年代照原書，和今天考證不同的地方，在內文編按說明。</p></section>`;}
+function modern(){return `<section class="gk" id="gk" aria-label="古今對照"><div class="sh"><h3>古今對照：到今天變成什麼</h3><span>THEN & NOW</span></div><ol>${B.modern.map(m=>`<li><div class="then"><small>書裡的</small><b>${m[0]}</b><a href="#" data-go="${m[3]}">回原文 ↑</a></div><div class="ar">→</div><div class="now"><small>今天</small><b>${m[1]}</b><p>${m[2]}</p></div></li>`).join('')}</ol><p class="src">本書寫於 1911 年。右欄是今天的情況，由譯者補充，不是原書內容。</p></section>`;}
+function home(){const nn=B.blocks.filter(b=>b[0]==='n').length,nu=B.blocks.filter(b=>b[0]==='p'||b[0]==='poem').length;
+ return `<header class="cover"><figure><img src="img/cover.jpg" width="584" height="784" alt="原書封面：紅色布面，燙印書名與火炬、地球圖樣"><figcaption>原書封面（The Century Co., 1911）</figcaption></figure><div>
+<h1>實用發明的故事</h1><p class="en">Stories of Useful Inventions · S. E. Forman · 1911</p>
+<p>從火柴、爐子、燈，到蒸汽機、犁、織布機、船、時鐘、書和通訊。十六個故事，一件一件講人類怎麼把火、空氣、土地和水變成替自己做事的工具。</p>
+<p>本版逐段中英對照，每章再加上發明時間軸、可以動手操作的原理動畫、古今對照和課堂提問。這是樣本：先完成第十四章「時鐘」。</p>
+<a class="go" href="#ch${SAMPLE}">從「時鐘」開始讀</a></div></header>
+<div class="wrap guide"><div>
+<h2>先讀這一頁</h2>
+<p>這本書出版於 1911 年，作者 S. E. Forman 是美國的歷史與公民課本作者。他在序言裡說，這是第一本把這些日常發明的演進「完整寫在同一冊」的書；寫作時得到美國國會圖書館和國家博物館人員的協助。全書約 4.6 萬字、近 300 幅插圖。</p>
+<p>作者在前言提醒讀者兩件事：<strong>需要是發明之母</strong>，世界需要某樣東西，發明才會出現、才會被採用；<strong>發明是一點一點長出來的</strong>，幾乎每一項發明都是在前一項上改良。他也說書裡的插圖「不是給你消遣，而是給你研究的」，看圖和讀文字一樣重要。</p>
+<p>本版<strong>逐段全譯</strong>，英文是 Forman 原文，很長的段落拆成幾段方便對照。下方工具列可切換「中主英輔、EN 主、只看中文、EN only」，也能朗讀。每一章另外加四樣東西：</p>
+<ul><li><strong>時間軸</strong>：章首一條橫向時間軸，點節點跳到那一段。</li><li><strong>原理動畫</strong>：可以自己調參數的小模擬，時鐘這章是擒縱器與擺錘。</li><li><strong>古今對照</strong>：章末整理書裡的東西到今天變成什麼。</li><li><strong>課堂提問</strong>：選擇題立刻對答案，討論題可以印成學習單。</li></ul>
+<p>這本書寫於一百多年前，有些說法今天已經過時，也有把其他民族稱為「原始」「野蠻」的寫法。譯文照原文譯出，需要說明的地方加灰底「編按」。</p>
+</div><aside class="fact"><dl>
+<dt>原著</dt><dd>Stories of Useful Inventions，New York: The Century Co.，1911 年 9 月</dd>
+<dt>作者</dt><dd>S. E. Forman（著有《A History of the United States》《Advanced Civics》等）</dd>
+<dt>本版性質</dt><dd>逐段全譯。中文為譯文，<strong>英文為 Forman 原文</strong>。</dd>
+<dt>英文來源</dt><dd>Project Gutenberg 電子書 #41219</dd>
+<dt>版面標記</dt><dd>灰底「編按」與章末「古今對照」為譯者補充，不是原書內容。</dd>
+<dt>授權</dt><dd>古騰堡計畫標示本書在美國屬公有領域，美國以外請依當地法律自行確認。中文譯文與附加內容以 AI 輔助完成。</dd>
+<dt>樣本範圍</dt><dd>封面、導讀、目錄，以及第十四章「時鐘」（${nu} 段、12 幅圖、${nn} 則編按）完成；其餘各章製作中。</dd>
+</dl></aside></div>
+<div class="wrap toc"><h2>目錄</h2><ol>
+${CH.map((c,i)=>`<li class="${i+1===SAMPLE?'on':'soon'}"><a href="#ch${i+1}"><span class="k">${cn(i+1)}</span><b>${c[0]}<i>${c[1]}</i></b><small>原書第 ${c[2]} 頁 · ${c[3]} 幅圖${i+1===SAMPLE?'<span class="s">樣本</span>':' · 製作中'}</small></a></li>`).join('')}
+</ol></div>`;}
+function soon(v){const i=+v.slice(2)-1,c=CH[i];return `<article class="read"><p class="no">第${cn(i+1)}章 · CHAPTER ${ROM[i]}</p>${bi('h2',c[0],c[1],'ttl')}<p class="orig">原書第 ${c[2]} 頁起 · ${c[3]} 幅圖</p><div class="soonbox"><b>這一章還在製作中。</b><br>樣本先完成第十四章「時鐘」。完整版每章都會有逐段中英對照、原書插圖、時間軸、原理動畫、古今對照與課堂提問。<br><a href="#ch${SAMPLE}">先去讀「時鐘」</a></div></article>`;}
+function clock(){const i=SAMPLE-1,c=CH[i];
+ return `<article class="read"><p class="no">第${cn(SAMPLE)}章 · CHAPTER ${ROM[i]}</p>${bi('h2',c[0],c[1],'ttl')}<p class="orig">原書第 187–202 頁 · 12 幅圖 · 編按 ${B.blocks.filter(b=>b[0]==='n').length} 則</p>
+<div class="jump"><a href="#" data-go="tl"><span>01</span>時間軸</a><a href="#" data-go="anim"><span>02</span>原理動畫</a><a href="#" data-go="gk"><span>03</span>古今對照</a><a href="#" data-go="qz"><span>04</span>課堂提問</a></div>
+<div id="tl">${timeline()}</div>${blocks(B.blocks)}${modern()}</article>`;}
+function goTo(id){const el=document.getElementById(id);if(!el)return;el.scrollIntoView({block:id==='tl'||id==='gk'||id==='qz'||id==='anim'?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;if(el.classList.contains('bi'))el.classList.add('flash');}
+window.goTo=goTo;
+let io=null;
+function show(){
+ let v=location.hash.slice(1)||'home';if(!views.includes(v))v='home';
+ const R=document.getElementById('reader');const i=views.indexOf(v);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ const cur=document.querySelector('#nav a[aria-current]');if(cur)cur.scrollIntoView({inline:'nearest',block:'nearest'});
+ if(io){io.disconnect();io=null;}
+ if(v==='home')R.innerHTML=home();
+ else{const body=v==='ch'+SAMPLE?clock():soon(v);const pv=views[i-1],nx=views[i+1];
+  R.innerHTML=body+`<div class="pn">${pv?`<a href="#${pv}"><small>上一篇</small>${name(pv)}</a>`:''}${nx?`<a class="nx" href="#${nx}"><small>下一篇</small>${name(nx)}</a>`:''}</div>`;}
+ if(window.BI)BI(v,R);
+ if(v==='ch'+SAMPLE){if(window.ESC)ESC.mount(R);if(window.QUIZ)QUIZ(R);track(R);}
+ window.scrollTo(0,0);prog();}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();goTo(a.dataset.go);});
+function track(R){const btns=[...R.querySelectorAll('.tl button[data-go]')];const order=btns.map(b=>b.dataset.go);
+ const seen=new Set();io=new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting)seen.add(x.target.id);else seen.delete(x.target.id);});
+  let k=-1;order.forEach((u,j)=>{if(seen.has(u))k=j;});if(k<0)return;btns.forEach((b,j)=>b.classList.toggle('cur',j===k));},{rootMargin:'-30% 0px -50% 0px'});
+ order.forEach(u=>{const el=document.getElementById(u);if(el)io.observe(el);});}
+function prog(){const h=document.documentElement,m=h.scrollHeight-h.clientHeight;document.getElementById('bar').style.width=(m>0?h.scrollTop/m*100:0)+'%';}
+let fs=18;try{fs=+localStorage.getItem('si-fs')||18}catch(e){}
+function setfs(d){fs=Math.min(24,Math.max(15,fs+d));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('si-fs',fs)}catch(e){}}
+setfs(0);
+let th='';try{th=localStorage.getItem('theme')||''}catch(e){}
+function setth(t){th=t;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem('theme',t)}catch(e){}document.getElementById('th').title=t==='dark'?'深色':t==='light'?'淺色':'跟隨系統';}
+setth(th);
+document.getElementById('th').onclick=()=>{const dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;setth(dark?'light':'dark');};
+document.getElementById('sm').onclick=()=>setfs(-1);document.getElementById('lg').onclick=()=>setfs(1);
+addEventListener('hashchange',show);addEventListener('scroll',prog,{passive:true});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button'))return;const i=views.indexOf(location.hash.slice(1)||'home');if(e.key==='ArrowRight'&&views[i+1])location.hash=views[i+1];if(e.key==='ArrowLeft'&&i>0)location.hash=views[i-1];});
+show();
+})();
+</script>
+</body>
+</html>
