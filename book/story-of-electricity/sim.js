@@ -337,6 +337,138 @@ REG.thermo=sec=>{const L=Lab(sec,{ratio:.5,min:280,label:'熱電偶加熱接點�
   L.out(m)};
 };
 
+// ---------- shared audio ----------
+let _ac=null;const AC=()=>{if(!_ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;_ac=new A()}if(_ac.state==='suspended')_ac.resume();return _ac};
+function click(){const a=AC();if(!a)return;const b=a.createBuffer(1,a.sampleRate*.03,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.004));const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=.5;s.connect(g).connect(a.destination);s.start()}
+
+// ---------- LAB: Ohm's law water analogy ----------
+REG.ohm=sec=>{const L=Lab(sec,{ratio:.5,min:280,label:'水流與電流對照的歐姆定律模擬',hint:'左邊是作者的水壩比喻，右邊是同一組數字的電路。'});if(!L)return;
+ let V=6,R=3,ang=0;const ps=[];
+ L.range('電壓（水位差）',1,12,1,V,v=>V=v,v=>v+' V');
+ L.range('電阻（水管窄）',1,12,1,R,v=>R=v,v=>v+' Ω');
+ L.step=dt=>{const I=V/R;ang+=I*dt*1.2;for(const p of ps)p.t+=I*dt*.18;for(let i=ps.length-1;i>=0;i--)if(ps[i].t>1)ps.splice(i,1);if(Math.random()<I*dt*6)ps.push({t:0,o:Math.random()});L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const I=V/R,P=V*I;
+  // water side
+  const tx=W*.04,tw=W*.12,tb=H*.86,th=H*.12+V/12*H*.6,ty=tb-th;ctx.strokeStyle=C.ink;ctx.strokeRect(tx,H*.12,tw,tb-H*.12);ctx.fillStyle=alpha(C.cold,.35);ctx.fillRect(tx+1,ty,tw-2,tb-ty);text(ctx,'水壩',tx+tw/2,H*.09,{align:'center',size:11,col:C.mute});
+  const pipeH=Math.max(4,22-R*1.5),py=tb-pipeH-2,px0=tx+tw,px1=W*.42;ctx.fillStyle=alpha(C.cold,.25);ctx.fillRect(px0,py,px1-px0,pipeH);ctx.strokeRect(px0,py,px1-px0,pipeH);
+  ctx.fillStyle=C.cold;for(const p of ps){ctx.beginPath();ctx.arc(px0+(px1-px0)*p.t,py+pipeH*(.2+.6*p.o),1.6,0,7);ctx.fill()}
+  const wx=W*.33,wy=py-26,wr=24;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.arc(wx,wy,wr,0,7);ctx.stroke();for(let k=0;k<8;k++){const a=ang+k*Math.PI/4;ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+Math.cos(a)*wr,wy+Math.sin(a)*wr);ctx.stroke()}text(ctx,'水車',wx,wy-wr-6,{align:'center',size:11,col:C.mute});
+  ctx.setLineDash([3,3]);ctx.strokeStyle=C.mute;ctx.beginPath();ctx.moveTo(tx+tw+4,ty);ctx.lineTo(px1,ty);ctx.moveTo(px1-4,ty);ctx.lineTo(px1-4,tb);ctx.stroke();ctx.setLineDash([]);text(ctx,'水頭',px1+2,(ty+tb)/2,{size:11,col:C.mute});
+  // circuit side
+  const cx0=W*.56,cx1=W*.94,cy0=H*.2,cy1=H*.8;ctx.strokeStyle=C.ink;ctx.strokeRect(cx0,cy0,cx1-cx0,cy1-cy0);
+  ctx.fillStyle=C.card;ctx.fillRect(cx0-8,(cy0+cy1)/2-18,16,36);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx0-10,(cy0+cy1)/2-8);ctx.lineTo(cx0+10,(cy0+cy1)/2-8);ctx.moveTo(cx0-5,(cy0+cy1)/2+4);ctx.lineTo(cx0+5,(cy0+cy1)/2+4);ctx.stroke();ctx.lineWidth=1;text(ctx,`${V} V`,cx0-14,(cy0+cy1)/2+4,{align:'right',size:13,mono:1});
+  const rx=(cx0+cx1)/2;ctx.fillStyle=C.card;ctx.fillRect(rx-30,cy0-8,60,16);ctx.strokeRect(rx-30,cy0-8,60,16);text(ctx,`${R} Ω`,rx,cy0-14,{align:'center',size:13,mono:1});
+  const lx=cx1,ly=(cy0+cy1)/2,b=clamp(P/144,0,1);ctx.fillStyle=`rgba(242,193,78,${.1+.9*b})`;ctx.beginPath();ctx.arc(lx,ly,13,0,7);ctx.fill();ctx.stroke();if(b>.2){ctx.save();ctx.shadowColor='#f2c14e';ctx.shadowBlur=20*b;ctx.beginPath();ctx.arc(lx,ly,13,0,7);ctx.fill();ctx.restore()}
+  ctx.fillStyle=C.hot;const per=2*((cx1-cx0)+(cy1-cy0));for(let k=0;k<10;k++){let d=((ang*30+k*per/10)%per+per)%per;let x,y;const w=cx1-cx0,h=cy1-cy0;if(d<w){x=cx0+d;y=cy0}else if(d<w+h){x=cx1;y=cy0+d-w}else if(d<2*w+h){x=cx1-(d-w-h);y=cy1}else{x=cx0;y=cy1-(d-2*w-h)}ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill()}
+  text(ctx,`I = V ÷ R = ${V} ÷ ${R} = ${I.toFixed(2)} A`,(cx0+cx1)/2,cy1+26,{align:'center',size:14,mono:1,w:500});
+  L.out(`電壓 ${V} V、電阻 ${R} Ω，電流 ${I.toFixed(2)} A，功率 ${P.toFixed(1)} W。水位差越高、水管越寬，水車轉得越快；電壓越高、電阻越小，電流越大，燈越亮。`)};
+};
+
+// ---------- LAB: electroplating ----------
+REG.plate=sec=>{const L=Lab(sec,{ratio:.5,min:280,label:'電鍍槽中金屬離子從陽極移到陰極的模擬',hint:'模擬時間加速：畫面上 1 秒等於 1 分鐘。'});if(!L)return;
+ const MET={cu:['銅',.000329,'#c0703a','rgba(70,130,210,.28)'],ag:['銀',.001118,'#c9ccd0','rgba(200,200,200,.18)'],ni:['鎳',.000304,'#a7a9a3','rgba(90,170,110,.26)']};
+ let m='cu',I=1,rev=false,run=true,Q=0;const ions=[];
+ L.grp(Object.entries(MET).map(([k,v])=>[k,'鍍'+v[0]]),m,k=>{m=k;Q=0},'金屬');
+ L.range('電流',.1,2,.1,I,v=>I=v,v=>v.toFixed(1)+' A');
+ L.add(L.btn('正負極對調',b=>{rev=!rev;b.setAttribute('aria-pressed',rev)},false));
+ L.add(L.btn('暫停',b=>{run=!run;b.textContent=run?'暫停':'繼續'}));
+ L.add(L.btn('重來',()=>{Q=0;ions.length=0}));
+ L.step=dt=>{if(!run)return;Q+=(rev?-1:1)*I*dt*60;if(Math.random()<I*dt*14)ions.push({x:0,y:Math.random()});for(const p of ions)p.x+=dt*.35*(.6+I*.3);for(let i=ions.length-1;i>=0;i--)if(ions[i].x>1)ions.splice(i,1);L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const M=MET[m],mass=Q*M[1];
+  const bx=W*.18,bw=W*.5,by=H*.3,bh=H*.6;ctx.fillStyle=M[3];ctx.fillRect(bx,by+bh*.12,bw,bh*.88);ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by);ctx.stroke();
+  const ax=bx+bw*.15,kx=bx+bw*.8,ey0=by-14,ey1=by+bh*.82;const dep=clamp(Math.abs(mass)/1.5,0,1)*10;
+  const leftIsAnode=!rev;const plateX=leftIsAnode?ax:kx,keyX=leftIsAnode?kx:ax;
+  // anode plate (metal) and cathode (key)
+  const aw=16-clamp(Math.abs(mass)/1.5,0,1)*8;ctx.fillStyle=M[2];ctx.fillRect(ax-aw/2,ey0,aw,ey1-ey0);ctx.strokeRect(ax-aw/2,ey0,aw,ey1-ey0);
+  // key shape at kx
+  ctx.fillStyle=C.mute;const kw=6;ctx.fillRect(kx-kw/2,ey0,kw,ey1-ey0-30);ctx.beginPath();ctx.arc(kx,ey1-18,16,0,7);ctx.fill();
+  if(!rev&&dep>0){ctx.strokeStyle=M[2];ctx.lineWidth=dep*.8+1;ctx.strokeRect(kx-kw/2-dep*.4,by+bh*.12,kw+dep*.8,ey1-30-by-bh*.12);ctx.beginPath();ctx.arc(kx,ey1-18,16+dep*.4,0,7);ctx.stroke();ctx.lineWidth=1}
+  if(rev&&dep>0){ctx.fillStyle=M[3];for(let k=0;k<dep*2;k++){ctx.beginPath();ctx.arc(kx+(k%3-1)*8,ey1-18+(k%4-2)*6,2.5,0,7);ctx.fill()}}
+  text(ctx,leftIsAnode?'陽極（＋）':'陰極（－）',ax,ey0-6,{align:'center',size:11,col:C.mute});text(ctx,leftIsAnode?'陰極（－）鑰匙':'陽極（＋）鑰匙',kx,ey0-6,{align:'center',size:11,col:C.mute});
+  ctx.fillStyle=M[2];ctx.strokeStyle=C.ink;for(const p of ions){const x=leftIsAnode?ax+(kx-ax)*p.x:kx-(kx-ax)*p.x,y=by+bh*.2+p.y*bh*.55;ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();ctx.stroke()}
+  // battery and wires
+  const tx=W*.84,ty=H*.22;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(ax,ey0);ctx.lineTo(ax,H*.08);ctx.lineTo(tx,H*.08);ctx.lineTo(tx,ty-14);ctx.moveTo(tx,ty+14);ctx.lineTo(tx,ty+30);ctx.lineTo(W*.75,ty+30);ctx.lineTo(W*.75,H*.08+18);ctx.lineTo(kx,H*.08+18);ctx.lineTo(kx,ey0);ctx.stroke();
+  ctx.lineWidth=2;const top=rev?6:-6;ctx.beginPath();ctx.moveTo(tx-12,ty+top);ctx.lineTo(tx+12,ty+top);ctx.moveTo(tx-6,ty-top);ctx.lineTo(tx+6,ty-top);ctx.stroke();ctx.lineWidth=1;text(ctx,'電池',tx+16,ty+4,{size:11,col:C.mute});
+  const min=Math.abs(Q)/I/60;text(ctx,`${Math.abs(mass).toFixed(3)} g`,W*.86,H*.62,{align:'center',size:20,mono:1,w:500});text(ctx,rev?'鑰匙被溶掉的'+M[0]:'鍍在鑰匙上的'+M[0],W*.86,H*.62+18,{align:'center',size:11,col:C.mute});text(ctx,`${Math.round(Math.abs(Q))} 庫侖`,W*.86,H*.8,{align:'center',size:13,mono:1,col:C.mute});
+  L.out(rev?`正負極接反了：鑰匙變成陽極，表面的金屬反而被溶進溶液，約 ${Math.abs(mass).toFixed(3)} 公克。`:`${I.toFixed(1)} 安培通電約 ${min.toFixed(0)} 分鐘，共 ${Math.round(Q)} 庫侖，依法拉第定律，鑰匙上鍍了約 ${mass.toFixed(3)} 公克的${M[0]}，陽極也少了同樣多。電流或時間加倍，鍍上的量也加倍。`)};
+};
+
+// ---------- LAB: telegraph with earth return ----------
+REG.telegraph=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'兩站之間的電報電路，可切換用大地或回路導線',hint:'按住畫面上的電鍵或下面的按鈕發報；對方的發聲器會喀一聲。'});if(!L)return;
+ let km=50,earth=true,down=false,arm=0,flow=0;
+ L.range('線路長度',5,200,5,km,v=>km=v,v=>v+' 公里');
+ L.grp([[true,'用大地當回路'],[false,'用回路導線']],earth,k=>earth=k,'回路');
+ const kb=document.createElement('button');kb.type='button';kb.textContent='按住電鍵';L.add(kb);
+ const press=v=>{if(v&&!down){down=true;const c=calc();if(c.I>=.03)click()}else if(!v&&down){down=false;const c=calc();if(c.I>=.03)setTimeout(click,10)}kb.setAttribute('aria-pressed',down);L.dirty=true};
+ kb.addEventListener('pointerdown',e=>{e.preventDefault();press(true)});kb.addEventListener('pointerup',()=>press(false));kb.addEventListener('pointerleave',()=>press(false));
+ L.cv.addEventListener('pointerdown',e=>{const p=L.ptr(e);if(p.x<L.W*.3&&p.y>L.H*.35){press(true);L.cv.setPointerCapture(e.pointerId);e.preventDefault()}});L.cv.addEventListener('pointerup',()=>press(false));
+ const calc=()=>{const Rl=km*8,R=earth?Rl+20+6:2*Rl+20;return{R,I:40/R}};
+ L.step=dt=>{const c=calc();const want=down&&c.I>=.03?1:0;arm+=(want-arm)*Math.min(1,dt*30);if(down)flow+=dt*c.I*80;L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const c=calc();
+  const ax=W*.12,bx=W*.86,ly=H*.18,gy=H*.82;
+  // poles
+  ctx.strokeStyle=C.mute;for(let k=0;k<6;k++){const x=W*.24+k*(W*.5/5);ctx.beginPath();ctx.moveTo(x,ly-6);ctx.lineTo(x,gy);ctx.stroke()}
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ax,ly);ctx.lineTo(bx,ly);ctx.stroke();ctx.lineWidth=1;text(ctx,`線路 ${km} 公里`,W/2,ly-10,{align:'center',size:11,col:C.mute});
+  if(!earth){ctx.beginPath();ctx.moveTo(ax,ly+16);ctx.lineTo(bx,ly+16);ctx.stroke();text(ctx,'回路導線',W/2,ly+30,{align:'center',size:11,col:C.mute})}
+  // ground
+  ctx.fillStyle=alpha(C.mute,.12);ctx.fillRect(0,gy,W,H-gy);ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();if(earth)text(ctx,'大地',W/2,gy+18,{align:'center',size:11,col:C.mute});
+  // station A: battery + key
+  ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(ax,ly);ctx.lineTo(ax,H*.4);ctx.stroke();
+  const kx=ax,ky=H*.5;ctx.beginPath();ctx.moveTo(kx-24,ky+10);ctx.lineTo(kx+20,ky+10-(down?0:10));ctx.stroke();ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(kx+22,ky+10-(down?0:10),4,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(ax,H*.4);ctx.lineTo(ax+16,ky+10);ctx.stroke();text(ctx,'電鍵',kx-30,ky,{size:11,col:C.mute,align:'right'});
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax-10,H*.64);ctx.lineTo(ax+10,H*.64);ctx.moveTo(ax-5,H*.68);ctx.lineTo(ax+5,H*.68);ctx.stroke();ctx.lineWidth=1;text(ctx,'電池',ax+14,H*.67,{size:11,col:C.mute});
+  ctx.beginPath();ctx.moveTo(ax-24,ky+10);ctx.lineTo(ax-24,H*.6);ctx.lineTo(ax,H*.6);ctx.lineTo(ax,H*.64);ctx.moveTo(ax,H*.68);ctx.lineTo(ax,earth?gy+8:ly+16);ctx.stroke();if(earth){ctx.fillStyle=C.ink;ctx.fillRect(ax-10,gy+8,20,4)}
+  // station B: sounder
+  const sx=bx,sy=H*.45;ctx.beginPath();ctx.moveTo(bx,ly);ctx.lineTo(bx,sy-20);ctx.stroke();ctx.fillStyle=alpha(C.hot,.25);ctx.fillRect(sx-12,sy-20,24,30);ctx.strokeRect(sx-12,sy-20,24,30);
+  const armY=sy-30+arm*6;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx-30,sy-34);ctx.lineTo(sx+20,armY);ctx.stroke();ctx.lineWidth=1;text(ctx,'發聲器',sx+18,sy+26,{size:11,col:C.mute});
+  ctx.beginPath();ctx.moveTo(sx,sy+10);ctx.lineTo(sx,earth?gy+8:ly+16);ctx.stroke();if(earth){ctx.fillStyle=C.ink;ctx.fillRect(sx-10,gy+8,20,4)}
+  if(down&&c.I>.003){ctx.fillStyle=C.hot;const path=earth?[[ax,H*.4],[ax,ly],[bx,ly],[bx,gy+10],[ax,gy+10],[ax,H*.68]]:[[ax,H*.4],[ax,ly],[bx,ly],[bx,ly+16],[ax,ly+16],[ax,H*.68]];let tot=0;const seg=[];for(let i=0;i<path.length-1;i++){const l=Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);seg.push(l);tot+=l}
+   for(let k=0;k<14;k++){let d=((flow*40+k*tot/14)%tot+tot)%tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const t=d/seg[i];ctx.beginPath();ctx.arc(path[i][0]+(path[i+1][0]-path[i][0])*t,path[i][1]+(path[i+1][1]-path[i][1])*t,2.4,0,7);ctx.fill();break}d-=seg[i]}}}
+  const ok=c.I>=.03;L.out(`電路總電阻約 ${Math.round(c.R)} Ω，40 V 的電池送出 ${(c.I*1000).toFixed(0)} mA。${ok?'夠推動對方的發聲器。':'電流太小，對方的發聲器動不了。'}${earth?'用大地當回路，只要一條線，電阻也幾乎減半。':'多一條回路導線，電阻變成將近兩倍。'}`)};
+};
+
+// ---------- LAB: submarine cable ----------
+REG.cable=sec=>{const L=Lab(sec,{ratio:.52,min:300,label:'長海底電纜使訊號變形的模擬',hint:'發出的是雙電流訊號：點朝上、劃朝下，長度一樣。'});if(!L)return;
+ let km=500,cond=false,wpm=12;const seq=[];
+ const CODE={S:'...',O:'---'};'SOS'.split('').forEach((ch,i)=>{for(const e of CODE[ch]){seq.push(e==='.'?1:-1,0)}seq.push(0,0)});seq.push(0,0,0,0);
+ L.range('電纜長度',50,4000,50,km,v=>km=v,v=>v+' 公里');
+ L.range('發報速度',5,40,1,wpm,v=>wpm=v,v=>v+' 字/分');
+ L.add(L.btn('加電容器（第 50 段）',b=>{cond=!cond;b.setAttribute('aria-pressed',cond)},false));
+ function sim(){const N=seq.length,sub=40,out=[],inp=[];const tau=Math.max(.02,(km/1000)**2*.09*(wpm/12));let y=0,y2=0,prev=0;for(let r=0;r<2;r++)for(let i=0;i<N;i++)for(let j=0;j<sub;j++){const s=seq[i];const dt=1/sub;y+=(s-y)*Math.min(1,dt/tau);y2+=(y-y2)*Math.min(1,dt/tau);let o=y2;if(cond){o=y2+(y2-prev)/dt*tau*.9;}prev=y2;if(r===1){inp.push(s);out.push(o)}}return{inp,out,tau}}
+ let res=sim();const re=()=>{res=sim()};sec.addEventListener('input',re);sec.addEventListener('click',()=>setTimeout(re,0));
+ L.step=dt=>{L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const{inp,out,tau}=res;
+  const gx=W*.06,gw=W*.88;const row=(y0,arr,lab,col,sc)=>{const h=H*.12;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(gx,y0);ctx.lineTo(gx+gw,y0);ctx.stroke();text(ctx,lab,gx,y0-h-6,{size:11,col:C.mute});ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.beginPath();arr.forEach((v,i)=>{const x=gx+gw*i/(arr.length-1),y=y0-clamp(v*sc,-1.3,1.3)*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.lineWidth=1};
+  row(H*.2,inp,'送出的訊號：S O S（點朝上、劃朝下）',C.ink,1);
+  let mx=0;out.forEach(v=>mx=Math.max(mx,Math.abs(v)));const sc=mx>0?1/Math.max(mx,.15):1;
+  row(H*.52,out,`收到的電流（已放大 ${sc.toFixed(1)} 倍）`,C.hot,sc);
+  // mirror galvanometer spot
+  const t=(L.t*.35)%1,idx=Math.floor(t*(out.length-1)),v=out[idx]*sc;const sy=H*.84,sx=W/2+clamp(v,-1.3,1.3)*W*.3;
+  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(W*.15,sy);ctx.lineTo(W*.85,sy);ctx.stroke();for(let k=-5;k<=5;k++){ctx.beginPath();ctx.moveTo(W/2+k*W*.06,sy-5);ctx.lineTo(W/2+k*W*.06,sy+5);ctx.stroke()}
+  ctx.save();ctx.fillStyle='rgba(242,193,78,.95)';ctx.shadowColor='#f2c14e';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(sx,sy,6,0,7);ctx.fill();ctx.restore();text(ctx,'鏡式檢流計的光點',W/2,sy+22,{align:'center',size:11,col:C.mute});
+  ctx.strokeStyle=C.mute;ctx.beginPath();ctx.moveTo(gx+gw*t,H*.06);ctx.lineTo(gx+gw*t,H*.66);ctx.stroke();
+  const clear=tau<.25;L.out(`${km} 公里的電纜像一個巨大的萊頓瓶，訊號被拖慢、抹平。${clear?'現在點和劃還分得清楚。':tau<.8?'點和劃開始黏在一起，只看得出起伏。':'訊號幾乎糊成一片，必須放慢發報速度。'}${cond?'加了電容器，波形變得比較尖銳。':''}`)};
+};
+
+// ---------- LAB: telephone ----------
+REG.phone=sec=>{const L=Lab(sec,{ratio:.52,min:300,label:'貝爾電話與碳粒送話器傳送聲音的比較',hint:'按「聽聽看」會發出聲音，模擬對方聽筒聽到的音量。'});if(!L)return;
+ let type='bell',km=10,vol=.7,fq=330,listen=false,osc=null,gn=null;
+ L.grp([['bell','貝爾式（磁鐵線圈）'],['carbon','愛迪生碳粒送話器＋電池']],type,k=>type=k,'送話器');
+ L.range('線路長度',1,200,1,km,v=>km=v,v=>v+' 公里');
+ L.range('說話音量',0,1,.05,vol,v=>vol=v,v=>Math.round(v*100)+'%');
+ L.grp([[220,'低音'],[330,'中音'],[523,'高音']],fq,k=>fq=k,'音高');
+ const lb=L.add(L.btn('聽聽看',b=>{listen=!listen;b.setAttribute('aria-pressed',listen);if(listen){const a=AC();if(!a)return;osc=a.createOscillator();gn=a.createGain();gn.gain.value=0;osc.connect(gn).connect(a.destination);osc.start()}else if(osc){osc.stop();osc=null}},false));
+ addEventListener('hashchange',()=>{if(osc){osc.stop();osc=null;listen=false;lb.setAttribute('aria-pressed',false)}});
+ const recv=()=>type==='bell'?vol*.35*Math.exp(-km/30):vol*Math.min(1,.9*Math.exp(-km/90));
+ L.step=dt=>{if(osc){osc.frequency.value=fq;gn.gain.setTargetAtTime(recv()*.3,_ac.currentTime,.05)}if(!document.contains(sec)&&osc){osc.stop();osc=null}L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const r=recv(),t=L.t;
+  const dia=(x,y,amp,lab)=>{ctx.strokeStyle=C.ink;ctx.strokeRect(x-26,y-40,52,80);const d=Math.sin(t*fq/40)*amp*8;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-30,y-44);ctx.quadraticCurveTo(x-30+d,y,x-30,y+44);ctx.stroke();ctx.lineWidth=1;ctx.fillStyle=alpha(C.cold,.3);ctx.fillRect(x-8,y-24,40,14);ctx.fillStyle=alpha(C.hot,.4);ctx.fillRect(x-14,y-28,12,22);text(ctx,lab,x,y+58,{align:'center',size:11,col:C.mute})};
+  dia(W*.14,H*.4,vol,type==='bell'?'送話器：磁鐵＋線圈':'送話器：碳粒＋電池');dia(W*.86,H*.4,r,'受話器（貝爾式）');
+  if(type==='carbon'){ctx.lineWidth=2;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(W*.14-10,H*.82);ctx.lineTo(W*.14+10,H*.82);ctx.moveTo(W*.14-5,H*.86);ctx.lineTo(W*.14+5,H*.86);ctx.stroke();ctx.lineWidth=1;text(ctx,'電池',W*.14+16,H*.85,{size:11,col:C.mute})}
+  const gx=W*.24,gw=W*.52,y0=H*.4;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(gx,y0);ctx.lineTo(gx+gw,y0);ctx.stroke();text(ctx,`線路 ${km} 公里`,W/2,y0+H*.2+14,{align:'center',size:11,col:C.mute});
+  ctx.strokeStyle=C.hot;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<=200;i++){const f=i/200,x=gx+gw*f;const a=(type==='bell'?vol*.35:vol*.9)*Math.exp(-km*f/(type==='bell'?30:90));const y=y0-Math.sin(f*fq/12-t*fq/40)*a*H*.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.lineWidth=1;
+  L.out(`對方聽到的音量約是你說話的 ${Math.round(r/Math.max(vol,.01)*100)}%。${type==='bell'?'貝爾電話靠聲音本身發電，電流很弱，線路一長就聽不清楚。':'碳粒送話器只負責「控制」電池的電流，聲音強得多，可以傳得更遠。'}`)};
+};
+
 // ---------- loop & visibility ----------
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const l of labs){if(!l.vis)continue;l.t+=dt;l.step&&l.step(dt);l.draw&&l.draw()}requestAnimationFrame(frame)}
