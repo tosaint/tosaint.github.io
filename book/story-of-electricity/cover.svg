@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, Menlo, monospace" viewBox="0 0 520 420" fill="none" stroke="#222" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
+<g opacity=".6"><text fill="#222" stroke="none" x="22" y="32" font-size="12">PL. IV</text><text fill="#222" stroke="none" x="498" y="32" font-size="12" text-anchor="end">J. MUNRO · 1915</text><path d="M14 14h16M14 14v16M506 14h-16M506 14v16M14 406h16M14 406v-16M506 406h-16M506 406v-16" stroke-width=".6"/></g>
+<path d="M40 330H480" stroke-width="1.1"/>
+<g opacity=".55" stroke-width=".5"><path d="M50 334l-7 9M70 334l-7 9M90 334l-7 9M110 334l-7 9M130 334l-7 9M150 334l-7 9M170 334l-7 9M190 334l-7 9M210 334l-7 9M230 334l-7 9M250 334l-7 9M270 334l-7 9M290 334l-7 9M310 334l-7 9M330 334l-7 9M350 334l-7 9M370 334l-7 9M390 334l-7 9M410 334l-7 9M430 334l-7 9M450 334l-7 9M470 334l-7 9"/></g>
+<rect x="150" y="186" width="230" height="40" stroke-width="1.1"/>
+<g stroke-width=".8"><path d="M180 176v60M192 176v60M204 176v60M216 176v60M228 176v60M240 176v60M252 176v60M264 176v60M276 176v60M288 176v60M300 176v60M312 176v60M324 176v60M336 176v60M348 176v60"/></g>
+<path d="M174 176h180v60H174Z" stroke-width="1"/>
+<text fill="#222" stroke="none" x="138" y="212" font-size="14" text-anchor="end">N</text><text fill="#222" stroke="none" x="392" y="212" font-size="14">S</text>
+<g opacity=".55" stroke-width=".6"><path d="M150 196C90 120 440 120 380 196"/><path d="M150 206C60 80 470 80 380 206"/><path d="M150 216C90 292 440 292 380 216"/><path d="M150 226C60 340 470 340 380 226" stroke-dasharray="3 4"/></g>
+<path d="M180 236v40H100v-30M348 236v40h80v-30" stroke-width=".9"/>
+<path d="M88 246h24M94 252h12M88 258h24M94 264h12" stroke-width="1"/>
+<circle cx="430" cy="250" r="26" stroke-width="1"/><circle cx="430" cy="250" r="20" opacity=".55" stroke-width=".5"/>
+<path d="M430 250l14-14" stroke-width="1.6"/><path d="M430 250l-10 10" opacity=".55" stroke-width="1.6"/><circle cx="430" cy="250" r="2" fill="#222"/>
+<g transform="translate(70 92) rotate(-18)"><rect width="120" height="26" stroke-width="1"/><path d="M60 0v26" stroke-width=".8"/><text fill="#222" stroke="none" x="22" y="18" font-size="13">N</text><text fill="#222" stroke="none" x="90" y="18" font-size="13">S</text></g>
+<g opacity=".6"><text fill="#222" stroke="none" x="265" y="160" font-size="11" text-anchor="middle">ELECTRO-MAGNET</text><text fill="#222" stroke="none" x="100" y="300" font-size="10" text-anchor="middle">BATTERY</text><text fill="#222" stroke="none" x="430" y="296" font-size="10" text-anchor="middle">NEEDLE</text></g>
+</svg>

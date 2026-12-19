@@ -46,5 +46,13 @@ window.SHELF = [
     done: 5, total: 78, unit: "裝置", status: "sample",
     cover: "img/cover.jpg", art: "line",
     blurb: "兩千年前的 78 個水、氣、火機關，每個做成圖鑑卡：原文對照、原書圖、會動的剖面。"
+  },
+  {
+    slug: "story-of-electricity",
+    zh: "電的故事", en: "The Story of Electricity",
+    author: "John Munro", year: "1915",
+    done: 4, total: 12, unit: "章", status: "progress",
+    cover: "cover.svg", art: "line",
+    blurb: "從摩擦起電、電池、電磁到電報、電燈與電車，逐段中英對照，每章配可以拖拉的電學小實驗與 Arduino 動手做。"
   }
 ];

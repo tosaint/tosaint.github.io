@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電的故事</title>
+<meta name="claude:search" content="John Munro《The Story of Electricity》（1915）中英對照電子書。一次讀一章，原文與繁體中文翻譯逐段對照，可切換語言與朗讀；每章配可以拖拉的電學小實驗，例如摩擦起電、伏打電池、熱電偶、電磁鐵與發電機，章末附古今對照與 Arduino 動手做。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Serif:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Architects+Daughter&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141412);--ink:light-dark(#2b2a27,#e8e5de);--mute:light-dark(#6f6b63,#9a968d);--line:light-dark(#d9d5cc,#2c2b28);--note:light-dark(#ebe8e1,#1b1a18);--card:light-dark(#faf9f6,#1a1a18);--hot:light-dark(#a8482a,#e08a64);--cold:light-dark(#3d6a8a,#7fb0d4);--ok:light-dark(#4d7a3a,#9cc98a);--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:"IBM Plex Sans","Noto Sans TC","PingFang TC",sans-serif;--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow-x:clip;padding-bottom:84px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 max(12px,env(safe-area-inset-left,0px))}
+nav .scroll{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:12px 9px;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono);letter-spacing:.12em;color:var(--mute);white-space:nowrap}
+nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:inset 0 -1px 0 var(--ink)}
+nav .fs{display:flex;gap:2px;flex:none}
+nav .fs button{background:none;border:1px solid var(--line);color:var(--mute);font:400 12px var(--mono);height:30px;min-width:40px;cursor:pointer}
+#bar{position:fixed;top:0;left:0;height:1px;background:var(--ink);width:0;z-index:6}
+
+.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,56px);padding:clamp(28px,5vw,72px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.cover svg{width:100%;height:auto;display:block;color:var(--ink)}
+.cover svg text,.fig svg text{fill:currentColor;stroke:none;font-family:var(--mono);letter-spacing:.12em}
+.s{opacity:.55}.an{opacity:.6}
+.cover h1{font-weight:300;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0 0 8px;letter-spacing:.3em}
+.cover .en{font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 22px}
+.cover p{margin:0 0 10px;color:var(--mute);max-width:34em}
+.go{display:inline-flex;align-items:center;margin-top:16px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;padding:12px 22px;min-height:44px;font:400 13px var(--mono);letter-spacing:.12em}
+.go:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.cover{grid-template-columns:minmax(0,1fr)}.cover svg{max-width:420px;margin:0 auto}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.guide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+h2.sec{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:300;letter-spacing:.06em}
+.guide p{margin:0 0 12px}
+.fact{border-top:1px solid var(--ink);padding-top:12px}
+.fact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.fact dt{color:var(--mute);font:400 12px/2 var(--mono);letter-spacing:.1em}.fact dd{margin:0}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}}
+.toc{border-top:1px solid var(--ink)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
+.toc li>*{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:2px 10px;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--line)}
+.toc .k{grid-row:span 2;font:300 28px/1 "Noto Serif TC",serif;color:var(--mute)}
+.toc b{font-size:17px;font-weight:500}.toc small{color:var(--mute);font-size:13px;line-height:1.5}
+.toc li.off>*{opacity:.5}
+.toc a:hover b{text-decoration:underline;text-underline-offset:4px}
+.tag{font:400 10px var(--mono);letter-spacing:.12em;border:1px solid currentColor;padding:0 4px;margin-left:6px;vertical-align:2px}
+
+.read{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 24px;font-size:var(--fs);line-height:1.9}
+.read .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0}
+.read h2{font-weight:300;font-size:clamp(32px,5vw,46px);line-height:1.12;margin:4px 0 6px;letter-spacing:.06em}
+.read .ttl{padding-bottom:20px;border-bottom:1px solid var(--ink);margin-bottom:28px!important}
+.read h3{font-size:1.15em;line-height:1.4;margin:0;padding-top:.9em;border-top:1px solid var(--line);font-weight:500;letter-spacing:.04em}
+.read p{margin:0;text-align:justify}
+.read b{font-weight:700;box-shadow:inset 0 -.38em 0 light-dark(#e2ddd2,#2c2b28)}
+.n{background:var(--note);border-left:1px solid var(--mute);padding:12px 16px;margin:0 0 1.2em;font-size:.84em;line-height:1.75;color:var(--mute)}
+.n b{font:400 11px var(--mono);letter-spacing:.14em;color:var(--ink);margin-right:.6em;box-shadow:none}
+.pre{font-size:.84em;color:var(--mute);border:1px dashed var(--line);padding:10px 14px;margin:0 0 1.6em;line-height:1.7}
+table.mag{width:100%;border-collapse:collapse;margin:0 0 1.2em;font-size:.86em}
+table.mag th,table.mag td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+table.mag th{font:400 12px var(--mono);letter-spacing:.1em;color:var(--mute);font-weight:400}
+table.mag .e{font-family:"Noto Serif",Georgia,serif;color:var(--mute);font-size:.9em;margin-left:.5em}
+
+.bi{display:flex;flex-direction:column;margin:0 0 1.15em}
+.bi>.en{font-family:"Noto Serif","Georgia","Times New Roman",serif;text-align:left;hyphens:auto;letter-spacing:.005em}
+.bi.hd{margin:2em 0 .7em}.bi.ttl>.sec2{font-size:.5em}
+.bi>.sec2{font-size:.8em;line-height:1.75;color:var(--mute);margin-top:.4em}
+.bi.hd>.sec2{font-size:.72em;font-weight:400;border-top:0;padding-top:0;margin-top:.25em}
+html[data-bi=en] .bi{flex-direction:column-reverse}
+html[data-bi=en] .bi>.sec2{margin-top:0;margin-bottom:.4em}
+html[data-bi=en] .bi.hd>h3.en{border-top:1px solid var(--line);padding-top:.9em}html[data-bi=en] .bi.hd>h3.zh{border-top:0;padding-top:0}
+html[data-bi=zh1] .bi>.en,html[data-bi=en1] .bi>.zh{display:none}
+html[data-bi=en1] .bi.hd>h3.en{border-top:1px solid var(--line);padding-top:.9em}
+html[data-bi=zh1] .bi>.sec2,html[data-bi=en1] .bi>.sec2{font-size:1em;color:inherit;margin-top:0}
+.speaking{background:light-dark(#e6e1d6,#24231f);box-shadow:0 0 0 6px light-dark(#e6e1d6,#24231f)}
+.bi.tap{cursor:pointer}
+#bibar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100vw - 20px);padding:6px;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0/.08);font:400 12px var(--mono);letter-spacing:.06em}
+#bibar .seg{display:flex;border:1px solid var(--line)}
+#bibar button,#bibar select{font:inherit;color:var(--mute);background:none;border:0;min-height:34px;padding:0 10px;cursor:pointer}
+#bibar .seg button+button{border-left:1px solid var(--line)}
+#bibar button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+#bibar .tts{display:flex;align-items:center;border:1px solid var(--line)}#bibar .tts>*+*{border-left:1px solid var(--line)}
+#bibar select{appearance:none;-webkit-appearance:none;padding:0 8px}
+@media(max-width:560px){#bibar{font-size:11px;gap:4px}#bibar button,#bibar select{padding:0 7px}}
+
+/* labs */
+.lab{margin:1.4em 0 2em;border:1px solid var(--ink);background:var(--card);font:400 14px/1.6 var(--sans)}
+.lab header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.lab header b{font:500 15px var(--sans);box-shadow:none}
+.lab header span{font:400 11px var(--mono);letter-spacing:.14em;color:var(--mute);white-space:nowrap}
+.lab canvas{display:block;width:100%;touch-action:none;background:var(--card)}
+.lab .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.lab .ctl button{border:1px solid var(--line);background:none;min-height:36px;padding:0 12px;cursor:pointer;font:400 13px var(--sans)}
+.lab .ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab .ctl label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.lab .ctl input[type=range]{width:120px;accent-color:var(--ink)}
+.lab .ctl .grp{display:flex}.lab .ctl .grp button+button{border-left:0}
+.lab .out{padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink);min-height:2.6em}
+.lab .hint{padding:0 12px 10px;font-size:12.5px;color:var(--mute)}
+
+.sec-box{max-width:44em;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 8px}
+.sec-box .no{font:400 12px var(--mono);letter-spacing:.14em;color:var(--mute);margin:0}
+.sec-box p{margin:0 0 1em}
+/* morse */
+.mo textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);background:var(--card);font:400 18px var(--mono);letter-spacing:.06em;resize:vertical}
+.mo .code{font:400 20px/2 var(--mono);letter-spacing:.08em;padding:10px 12px;border:1px solid var(--line);background:var(--card);margin:10px 0;min-height:3em;word-break:break-word}
+.mo .code span{padding:0 2px;margin-right:.6em;display:inline-block}
+.mo .code span small{display:block;font-size:11px;color:var(--mute);line-height:1;text-align:center}
+.mo .code span.on{background:var(--ink);color:var(--bg)}.mo .code span.on small{color:var(--bg)}
+.mo .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.mo .row button{border:1px solid var(--line);background:none;min-height:40px;padding:0 14px;cursor:pointer;font:400 14px var(--sans)}
+.mo .row button.main{border-color:var(--ink)}
+.mo .row button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mo .row label{display:flex;gap:8px;align-items:center;font:400 13px var(--sans);color:var(--mute)}
+.lamp{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);background:var(--card);transition:background .03s}
+.lamp.on{background:#f2c14e;box-shadow:0 0 18px #f2c14e}
+.mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;margin:12px 0 4px}
+.mtab button{border:1px solid var(--line);background:var(--card);padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:400 13px var(--mono)}
+.mtab button b{font:500 17px var(--mono);box-shadow:none}
+.mtab button.diff{border-color:var(--hot)}
+.key{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border:1px dashed var(--line)}
+.key button{width:120px;height:64px;border:1px solid var(--ink);background:var(--card);font:500 14px var(--sans);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.key button.down{background:var(--ink);color:var(--bg)}
+.key .dec{font:400 18px var(--mono);flex:1;min-width:160px}
+.key .dec small{display:block;font-size:12px;color:var(--mute)}
+/* now/then */
+.nt{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
+.nt th,.nt td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.nt th{font:400 12px var(--mono);letter-spacing:.1em;color:var(--mute);font-weight:400}
+.nt td:first-child{white-space:nowrap}
+.nt small{color:var(--mute);display:block}
+@media(max-width:600px){.nt td:first-child{white-space:normal}}
+/* arduino */
+.ard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:12px 0}
+@media(max-width:760px){.ard{grid-template-columns:minmax(0,1fr)}}
+.ard ul,.ard ol{margin:0 0 1em;padding-left:1.3em}.ard li{margin:.2em 0}
+.ard h4,.sec-box h4{margin:1.2em 0 .4em;font:500 15px var(--sans)}
+pre.code{background:var(--card);border:1px solid var(--line);padding:12px 14px;overflow:auto;font:400 13px/1.55 var(--mono);margin:0 0 1em;tab-size:2}
+.copy{float:right;border:1px solid var(--line);background:var(--bg);font:400 12px var(--mono);padding:2px 8px;cursor:pointer}
+.warn{border-left:2px solid var(--hot);padding:8px 12px;background:var(--note);font-size:14px;margin:0 0 1em}
+.wiring svg{width:100%;height:auto;display:block;color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.wiring svg text{fill:currentColor;font-family:"Architects Daughter",var(--mono);font-size:13px}
+footer{color:var(--mute);border-top:1px solid var(--line);font:400 12px/1.8 var(--mono);padding:28px max(5vw,16px);margin-top:40px}
+footer p{max-width:1180px;margin:0 auto}
+</style><style>
+.view[hidden]{display:none}
+nav a.off{opacity:.35;pointer-events:none}
+.pn{max-width:44em;margin:8px auto 56px;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn a{display:block;text-decoration:none;border:1px solid var(--line);padding:12px 16px;min-height:44px}
+.pn a:hover{border-color:var(--ink)}.pn small{display:block;color:var(--mute);font:400 11px var(--mono);letter-spacing:.14em}
+.pn .nx{text-align:right;grid-column:2}
+table.ser{border-collapse:collapse;margin:0 0 1.2em;font-size:.86em;min-width:60%}
+table.ser th,table.ser td{border-bottom:1px solid var(--line);padding:3px 10px;text-align:left}
+table.ser th{font:400 12px var(--mono);letter-spacing:.1em;color:var(--mute);font-weight:400}
+table.ser .e{font-family:"Noto Serif",Georgia,serif;color:var(--mute);font-size:.9em;margin-left:.6em}
+table.ser .end td{font:400 12px var(--mono);color:var(--mute);letter-spacing:.08em}
+a.shelf{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px 0 2px;margin-right:6px;border-right:1px solid var(--line);color:var(--mute);text-decoration:none;font:400 13px var(--mono);letter-spacing:.08em;white-space:nowrap}a.shelf:hover{color:var(--ink)}
+.prog{font:400 12px var(--mono);color:var(--mute);letter-spacing:.08em;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="章節"><a class="shelf" href="/book/" title="回到書櫃 tosaint.com/book">← 書櫃</a><div class="scroll" id="nav"></div><div class="fs"><button id="sm" aria-label="縮小字級">A−</button><button id="lg" aria-label="放大字級">A+</button></div></nav>
+<section class="view" id="v-home">
+<header class="cover">
+<svg viewBox="0 0 520 420" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="線圈、鐵芯、磁鐵與羅盤的線稿">
+<g class="an"><text x="22" y="32" font-size="12">PL. IV</text><text x="498" y="32" font-size="12" text-anchor="end">J. MUNRO · 1915</text><path d="M14 14h16M14 14v16M506 14h-16M506 14v16M14 406h16M14 406v-16M506 406h-16M506 406v-16" stroke-width=".6"/></g>
+<path d="M40 330H480" stroke-width="1.1"/>
+<g class="s" stroke-width=".5"><path d="M50 334l-7 9M70 334l-7 9M90 334l-7 9M110 334l-7 9M130 334l-7 9M150 334l-7 9M170 334l-7 9M190 334l-7 9M210 334l-7 9M230 334l-7 9M250 334l-7 9M270 334l-7 9M290 334l-7 9M310 334l-7 9M330 334l-7 9M350 334l-7 9M370 334l-7 9M390 334l-7 9M410 334l-7 9M430 334l-7 9M450 334l-7 9M470 334l-7 9"/></g>
+<rect x="150" y="186" width="230" height="40" stroke-width="1.1"/>
+<g stroke-width=".8"><path d="M180 176v60M192 176v60M204 176v60M216 176v60M228 176v60M240 176v60M252 176v60M264 176v60M276 176v60M288 176v60M300 176v60M312 176v60M324 176v60M336 176v60M348 176v60"/></g>
+<path d="M174 176h180v60H174Z" stroke-width="1"/>
+<text x="138" y="212" font-size="14" text-anchor="end">N</text><text x="392" y="212" font-size="14">S</text>
+<g class="s" stroke-width=".6"><path d="M150 196C90 120 440 120 380 196"/><path d="M150 206C60 80 470 80 380 206"/><path d="M150 216C90 292 440 292 380 216"/><path d="M150 226C60 340 470 340 380 226" stroke-dasharray="3 4"/></g>
+<path d="M180 236v40H100v-30M348 236v40h80v-30" stroke-width=".9"/>
+<path d="M88 246h24M94 252h12M88 258h24M94 264h12" stroke-width="1"/>
+<circle cx="430" cy="250" r="26" stroke-width="1"/><circle cx="430" cy="250" r="20" class="s" stroke-width=".5"/>
+<path d="M430 250l14-14" stroke-width="1.6"/><path d="M430 250l-10 10" class="s" stroke-width="1.6"/><circle cx="430" cy="250" r="2" fill="currentColor"/>
+<g transform="translate(70 92) rotate(-18)"><rect width="120" height="26" stroke-width="1"/><path d="M60 0v26" stroke-width=".8"/><text x="22" y="18" font-size="13">N</text><text x="90" y="18" font-size="13">S</text></g>
+<g class="an"><text x="265" y="160" font-size="11" text-anchor="middle">ELECTRO-MAGNET</text><text x="100" y="300" font-size="10" text-anchor="middle">BATTERY</text><text x="430" y="296" font-size="10" text-anchor="middle">NEEDLE</text></g>
+</svg>
+<div>
+<h1>電的故事</h1>
+<p class="en">The Story of Electricity · John Munro · 1915</p>
+<p>一百多年前的電學入門書。從摩擦起電、伏打電池，一路講到電報、電燈、電車和無線電。作者寫的那一代，電正從實驗室走進每個人的家。</p>
+<p>全書十二章逐段中英對照，每章配可以動手拖拉的小實驗，章末附古今對照和 Arduino 動手做。</p>
+<p class="prog" id="prog"></p>
+<a class="go" href="#pre">從序開始讀</a>
+</div>
+</header>
+<div class="wrap guide">
+<div>
+<h2 class="sec">先讀這一頁：一本「電氣時代」的科普書</h2>
+<p>約翰·蒙羅（John Munro, 1849–1930）是英國工程師兼科普作家，寫過電報先驅與電學人物的傳記。這本書寫的是十九世紀的成果：書裡的發電機剛點亮城市，電車剛取代馬車，無線電才剛跨過大西洋。</p>
+<p>讀的時候請記得兩件事。第一，書裡有些說法已被後來的科學修正，例如「以太」，也有少數年代或方向寫錯，本刊在灰底「編按」中說明。第二，原書插圖在電子版中沒有保留，文中的圖號照原書保留，對應的地方改放可以動手玩的實驗。</p>
+<p>第四章是全書的樞紐：從奧斯特發現電流能讓磁針轉向，到法拉第由磁生電，再到發電機和電動機。後面的電報、電燈、電車各章，都站在這一章的肩膀上。</p>
+</div>
+<aside class="fact">
+<dl>
+<dt>原著</dt><dd>The Story of Electricity，美國版，1915 年序</dd>
+<dt>作者</dt><dd>John Munro（1849–1930）</dd>
+<dt>本版性質</dt><dd>全文翻譯，逐段中英對照。英文為原書原文（Project Gutenberg #4710）。</dd>
+<dt>小標</dt><dd>原書本章沒有小標，文中小標為編者所加，方便課堂分段。</dd>
+<dt>版面標記</dt><dd>灰底「編按」為編者說明；粗體為原書強調的字。</dd>
+<dt>授權</dt><dd>原著已屬公共領域。中文翻譯以 AI 輔助完成，經編輯整理。</dd>
+</dl>
+</aside>
+</div>
+<div class="wrap toc">
+<h2 class="sec">目錄</h2>
+<ol id="toc"></ol>
+</div>
+</section>
+
+<main id="views"></main>
+<footer><p>John Munro《The Story of Electricity》原著已屬公共領域，英文依 Project Gutenberg #4710。中文翻譯、小標、編按、互動實驗與 Arduino 教材為本刊所加。</p></footer>
+<script src="data/pre.js"></script>
+<script src="data/ch1.js"></script>
+<script src="data/ch2.js"></script>
+<script src="data/ch3.js"></script>
+<script src="data/ch4.js"></script>
+<script src="sim.js"></script>
+<script src="morse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
