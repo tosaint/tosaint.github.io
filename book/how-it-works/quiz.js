@@ -64,7 +64,7 @@ let timer=null,keyH=null;
 function cleanup(){clearInterval(timer);timer=null;if(keyH){removeEventListener('keydown',keyH);keyH=null}}
 function QUIZ(v,R){
  cleanup();
- if(!/^ch\d$/.test(v)||!window.QZD||!QZD[v])return;
+ if(!/^ch\d+$/.test(v)||!window.QZD||!QZD[v])return;
  const D=QZD[v],pn=$('.pn',R);
  const sec=document.createElement('section');sec.className='qz';sec.setAttribute('aria-label','本章練習');
  sec.innerHTML=`<div class="qz-h"><h2>本章練習</h2><span>PRACTICE · ${v.toUpperCase()}</span></div>
