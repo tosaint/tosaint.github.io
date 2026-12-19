@@ -555,6 +555,179 @@ REG.hydro=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'依流量與落差計�
   L.out(`每秒 ${Q.toLocaleString()} 立方公尺的水落下 ${h} 公尺，扣掉損耗大約是 ${fmt(P)}。${Q>8000&&Q<9000&&h>78&&h<90?'原書說尼加拉約有九百萬馬力，扣掉渦輪機損耗約七百萬馬力，和這裡算的差不多。':'流量和落差任何一個加倍，功率就加倍。'}`)};
 };
 
+// ---------- CH9: trembling bell ----------
+function ding(){const a=AC();if(!a)return;const t=a.currentTime;const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.5);g.connect(a.destination);for(const[f,v]of[[1320,1],[2680,.45],[3950,.2]]){const o=a.createOscillator();o.frequency.value=f;const gg=a.createGain();gg.gain.value=v;o.connect(gg).connect(g);o.start(t);o.stop(t+.52)}}
+REG.bell=sec=>{const L=Lab(sec,{ratio:.56,min:280,label:'顫動電鈴的電路與機構，按住按鈕讓錘子連續敲鈴',hint:'按住畫面左下的按鈕（或下面的按鈕）不放。開慢動作，看接點怎樣一開一合。'});if(!L)return;
+ let pressed=false,slow=false,snd=true,a=0,v=0,hits=[],lastHit=0;
+ const kb=L.add(L.btn('按住按鈕',()=>{}));kb.setAttribute('aria-pressed',false);
+ const set=p=>{pressed=p;kb.setAttribute('aria-pressed',p);L.dirty=true};
+ kb.onclick=null;kb.addEventListener('pointerdown',e=>{e.preventDefault();set(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>kb.addEventListener(ev,()=>set(false)));
+ kb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true)}});kb.addEventListener('keyup',()=>set(false));
+ L.add(L.btn('慢動作',b=>{slow=!slow;b.setAttribute('aria-pressed',slow)},false));
+ L.add(L.btn('聲音',b=>{snd=!snd;b.setAttribute('aria-pressed',snd)},true));
+ const P=()=>({bx:L.W*.13,by:L.H*.8,r:Math.max(16,L.W*.035)});
+ L.cv.addEventListener('pointerdown',e=>{const p=L.ptr(e),q=P();if(Math.hypot(p.x-q.bx,p.y-q.by)<q.r*1.6){L.cv.setPointerCapture(e.pointerId);set(true);e.preventDefault()}});
+ ['pointerup','pointercancel'].forEach(ev=>L.cv.addEventListener(ev,()=>{if(pressed)set(false)}));
+ const contact=()=>a<.22;const closed=()=>pressed&&contact();
+ L.step=dt=>{const sp=slow?.07:1;const h=dt*sp;const n=Math.max(1,Math.ceil(h/.002));for(let i=0;i<n;i++){const d=h/n;const acc=(closed()?5040:0)-1800*a;v+=acc*d;a+=v*d;if(a>=1){a=1;if(v>0){v=-v*.35;const now=performance.now();hits.push(now);if(snd&&now-lastHit>45)try{ding()}catch(_){};lastHit=now}}if(a<=0){a=0;if(v<0)v=0}}
+  const now=performance.now();hits=hits.filter(t=>now-t<1000);if(pressed||a>0||v!==0)L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);
+  const on=closed(),gap=Math.max(10,W*.03);
+  const mx0=W*.34,mx1=W*.5,my=H*.5,ch=Math.max(16,H*.07),pd=H*.11; // two coils at my±pd, poles facing right
+  const ax=mx1+gap*(1-a)+6,ay0=my-pd-ch,ay1=my+pd+ch; // armature x
+  const Tx=ax+16,Ty=my+pd*.2; // contact screw
+  const hx=ax-gap*1.2,hy=H*.13; // hammer ball (lever amplifies)
+  const gx=mx1+gap*.25-gap*1.2-Math.max(26,W*.06),gy=hy;
+  // wires
+  const q=P();const wc=on?C.hot:C.ink;ctx.lineWidth=on?2:1.2;ctx.strokeStyle=wc;
+  const bat={x:W*.13,y:H*.38};
+  ctx.beginPath();ctx.moveTo(bat.x,bat.y+14);ctx.lineTo(bat.x,q.by-q.r);ctx.stroke(); // battery - to button
+  ctx.beginPath();ctx.moveTo(q.bx+q.r,q.by);ctx.lineTo(mx0-12,q.by);ctx.lineTo(mx0-12,my+pd);ctx.lineTo(mx0,my+pd);ctx.stroke(); // button to coil
+  ctx.beginPath();ctx.moveTo(mx0,my-pd);ctx.lineTo(mx0-12,my-pd);ctx.lineTo(mx0-12,H*.86);ctx.lineTo(W*.72,H*.86);ctx.lineTo(W*.72,ay1+6);ctx.stroke(); // coil to spring base
+  ctx.beginPath();ctx.moveTo(Tx+18,Ty);ctx.lineTo(W*.8,Ty);ctx.lineTo(W*.8,H*.06);ctx.lineTo(bat.x,H*.06);ctx.lineTo(bat.x,bat.y-14);ctx.stroke(); // T back to battery +
+  ctx.lineWidth=1;
+  // battery
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bat.x-14,bat.y-6);ctx.lineTo(bat.x+14,bat.y-6);ctx.stroke();ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bat.x-8,bat.y+6);ctx.lineTo(bat.x+8,bat.y+6);ctx.stroke();ctx.lineWidth=1;
+  text(ctx,'B 電池',bat.x+20,bat.y+4,{size:12,col:C.mute});
+  // button
+  ctx.fillStyle=pressed?C.hot:C.card;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.arc(q.bx,q.by,q.r,0,7);ctx.fill();ctx.stroke();text(ctx,'P',q.bx,q.by,{align:'center',base:'middle',w:500,col:pressed?'#fff':C.ink});text(ctx,pressed?'按住中':'按這裡',q.bx,q.by+q.r+14,{align:'center',size:11,col:C.mute});
+  // coils + yoke
+  ctx.fillStyle=alpha(C.mute,.35);ctx.strokeStyle=C.ink;ctx.fillRect(mx0-6,my-pd-ch/2,8,2*pd+ch);ctx.strokeRect(mx0-6,my-pd-ch/2,8,2*pd+ch);
+  for(const yy of[my-pd,my+pd]){ctx.fillStyle=alpha(C.mute,.35);ctx.fillRect(mx0,yy-ch/2,mx1-mx0,ch);ctx.strokeRect(mx0,yy-ch/2,mx1-mx0,ch);ctx.strokeStyle=on?C.hot:C.ink;const t=9;for(let k=0;k<t;k++){const x=mx0+5+(mx1-mx0-10)*k/(t-1);ctx.beginPath();ctx.ellipse(x,yy,2.5,ch*.72,0,0,7);ctx.stroke()}ctx.strokeStyle=C.ink}
+  text(ctx,'M 電磁鐵',(mx0+mx1)/2,my+4,{align:'center',size:12,col:C.mute});
+  if(on){ctx.strokeStyle=C.mute;ctx.globalAlpha=.6;for(const yy of[my-pd,my+pd]){ctx.beginPath();ctx.moveTo(mx1+2,yy);ctx.lineTo(ax-2,yy);ctx.stroke()}ctx.globalAlpha=1}
+  // spring leaf S from base to armature bottom, and armature A
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.72,ay1+6);ctx.lineTo(ax+4,ay1+6);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle=C.card;ctx.fillRect(W*.72-4,ay1+2,8,10);ctx.strokeRect(W*.72-4,ay1+2,8,10);
+  ctx.fillStyle=alpha(C.mute,.5);ctx.fillRect(ax,ay0,8,ay1-ay0+6);ctx.strokeRect(ax,ay0,8,ay1-ay0+6);text(ctx,'A',ax+4,ay1+24,{align:'center',size:12,col:C.mute});
+  // contact spring on armature back touching T
+  const tip=ax+8+12;ctx.strokeStyle=on?C.hot:C.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ax+8,Ty+18);ctx.quadraticCurveTo(tip,Ty+10,tip,Ty);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle=C.card;ctx.strokeStyle=C.ink;const sx=Tx+6+(gap*.22);ctx.fillRect(sx,Ty-5,22,10);ctx.strokeRect(sx,Ty-5,22,10);text(ctx,'T',sx+11,Ty-10,{align:'center',size:12,col:C.mute});
+  if(contact()){ctx.fillStyle=pressed?C.hot:C.ink;ctx.beginPath();ctx.arc(sx,Ty,2.5,0,7);ctx.fill()}
+  // hammer rod and ball
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax+4,ay0);ctx.lineTo(hx+8,hy+8);ctx.stroke();ctx.lineWidth=1;ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(hx,hy,7,0,7);ctx.fill();text(ctx,'H',hx+12,hy-8,{size:12,col:C.mute});
+  // gong
+  const gr=Math.max(26,W*.06);ctx.strokeStyle=C.ink;ctx.lineWidth=3;const shake=(performance.now()-lastHit<180)?Math.sin(performance.now()/12)*1.5:0;ctx.beginPath();ctx.arc(gx+shake,gy+gr*.15,gr,-Math.PI*.42,Math.PI*.42);ctx.stroke();ctx.lineWidth=1;text(ctx,'E 鈴碗',gx-gr*.2,gy+gr+20,{align:'center',size:12,col:C.mute});
+  if(performance.now()-lastHit<120){ctx.strokeStyle=C.hot;for(let k=1;k<=2;k++){ctx.globalAlpha=.6/k;ctx.beginPath();ctx.arc(gx,gy,gr+k*8,-Math.PI*.4,Math.PI*.4);ctx.stroke()}ctx.globalAlpha=1}
+  const rate=hits.length;
+  if(!pressed)L.out(a>0?'放開按鈕：電路斷開，錘子回到原位。':'按住按鈕 P，電流就從電池流過電磁鐵，再經彈簧片和接點 T 回來。');
+  else if(on&&slow)L.out('接點 T 閉合，電流流過電磁鐵（紅色），把銜鐵 A 吸過去，錘子朝鈴碗揮。');
+  else L.out(`銜鐵一被吸開，彈簧片就離開接點 T，電路斷了，磁力消失，彈簧又把它拉回來，接點再閉合……${slow?'（慢動作）':`現在每秒大約敲 ${rate} 下。`}`);
+ };
+};
+
+// ---------- CH9: X-ray fluoroscope ----------
+REG.xray=sec=>{const L=Lab(sec,{ratio:.6,min:300,label:'X 光螢光屏：把屏幕拖到物體上，看穿它的內部',hint:'拖動虛線框的螢光屏。管電壓越高，X 光穿透力越強。'});if(!L)return;
+ let obj='hand',kv=60,sc={x:.5,y:.5};
+ L.grp([['hand','手'],['purse','錢包'],['pencil','鉛筆'],['razor','角柄剃刀']],obj,k=>obj=k,'物體');
+ L.range('管電壓',25,120,5,kv,v=>kv=v,v=>v+' kV');
+ const MU={flesh:.35,leather:.4,wood:.3,horn:.45,paper:.12,bone:2.2,graphite:1.4,metal:18};
+ const VIS={flesh:'#e2b99a',leather:'#7a4a2b',wood:'#d8a35d',horn:'#5b4636',paper:'#eee',bone:null,graphite:null,metal:'#b8b8b8'};
+ // shapes: [type, material, thickness, params...]; units relative to box (0..1)
+ function shapes(){const S=[];const R=(m,t,x,y,w,h,r=.02,rot=0)=>S.push({k:'r',m,t,x,y,w,h,r,rot});const E=(m,t,x,y,rx,ry=rx)=>S.push({k:'e',m,t,x,y,rx,ry});const Ln=(m,t,x1,y1,x2,y2,w)=>S.push({k:'l',m,t,x1,y1,x2,y2,w});
+  if(obj==='hand'){R('flesh',1,.32,.5,.36,.4,.08);const fx=[[.35,.5,-.22],[.44,.47,-.06],[.53,.47,.02],[.62,.5,.1]];fx.forEach(([x,top,a],i)=>{const len=i===0||i===3?.26:.3;R('flesh',.8,x-.04+Math.sin(a)*.1,top-len,.08,len+.04,.04,a)});R('flesh',.8,.2,.56,.08,.24,.04,-.9);
+   // bones
+   for(let i=0;i<4;i++){const x=.37+i*.09;Ln('bone',1,x,.84,x+(i-1.5)*.015,.52,.025)}
+   fx.forEach(([x,top,a],i)=>{const len=i===0||i===3?.24:.28;const x0=x+(i-1.5)*.015,y0=.5;const dx=Math.sin(a)*len,dy=-len;const seg=[.42,.33,.25];let px=x0,py=y0;let acc=0;seg.forEach(s=>{acc+=s;const nx=x0+dx*acc,ny=y0+dy*acc;Ln('bone',1,px,py-.01,nx,ny+.01,.022);px=nx;py=ny})});
+   Ln('bone',1,.3,.75,.22,.62,.026);Ln('bone',1,.22,.62,.16,.5,.022);
+   for(let k=0;k<6;k++)E('bone',1,.38+(k%3)*.07,.88+Math.floor(k/3)*.04,.025);
+   Ln('bone',1.2,.38,.98,.36,1.1,.05);Ln('bone',1.2,.55,.98,.57,1.1,.04);
+   E('metal',1,.44+Math.sin(-.06)*.05,.47-.07,.035,.012); // ring on finger
+  }else if(obj==='purse'){R('leather',1,.2,.3,.6,.42,.06);E('metal',1,.35,.46,.06);E('metal',1,.47,.55,.05);E('metal',1,.6,.45,.07);E('metal',1,.42,.6,.04);Ln('metal',1,.62,.62,.74,.62,.02);E('metal',1,.6,.62,.03);R('metal',1,.3,.27,.4,.04,.01)}
+  else if(obj==='pencil'){R('wood',1,.1,.45,.72,.1,.01);Ln('graphite',1,.1,.5,.9,.5,.025);S.push({k:'tip',m:'wood',t:1});R('metal',.6,.78,.44,.06,.12,.005);R('flesh',1.2,.84,.45,.06,.1,.03)}
+  else{R('horn',1.4,.12,.45,.5,.1,.05);R('metal',1,.58,.42,.32,.12,.01);E('metal',1,.6,.5,.015);E('metal',1,.2,.5,.012);E('metal',1,.5,.5,.012)}
+  return S}
+ const box=()=>{const s=Math.min(L.W*.7,L.H*.92);return{x:(L.W-s)/2,y:(L.H-s)/2,s}};
+ function path(ctx,sh,b){const X=v=>b.x+v*b.s,Y=v=>b.y+v*b.s;ctx.beginPath();
+  if(sh.k==='r'){ctx.save();const cx=X(sh.x+sh.w/2),cy=Y(sh.y+sh.h/2);ctx.translate(cx,cy);ctx.rotate(sh.rot);const w=sh.w*b.s,h=sh.h*b.s,r=sh.r*b.s;if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,r);else ctx.rect(-w/2,-h/2,w,h);ctx.restore()}
+  else if(sh.k==='e')ctx.ellipse(X(sh.x),Y(sh.y),sh.rx*b.s,sh.ry*b.s,0,0,7);
+  else if(sh.k==='tip'){ctx.moveTo(X(.1),Y(.45));ctx.lineTo(X(.03),Y(.5));ctx.lineTo(X(.1),Y(.55));ctx.closePath()}
+  else if(sh.k==='l'){const a=Math.atan2(sh.y2-sh.y1,sh.x2-sh.x1),w=sh.w*b.s/2,nx=-Math.sin(a)*w,ny=Math.cos(a)*w;ctx.moveTo(X(sh.x1)+nx,Y(sh.y1)+ny);ctx.lineTo(X(sh.x2)+nx,Y(sh.y2)+ny);ctx.lineTo(X(sh.x2)-nx,Y(sh.y2)-ny);ctx.lineTo(X(sh.x1)-nx,Y(sh.y1)-ny);ctx.closePath()}}
+ const scr=()=>{const s=Math.min(L.W*.36,L.H*.6);return{w:s,h:s*.8,x:sc.x*L.W-s/2,y:sc.y*L.H-s*.4}};
+ let drag=null;
+ L.cv.addEventListener('pointerdown',e=>{const p=L.ptr(e),r=scr();if(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h){drag={dx:p.x-sc.x*L.W,dy:p.y-sc.y*L.H};L.cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ L.cv.addEventListener('pointermove',e=>{if(!drag)return;const p=L.ptr(e);sc.x=clamp((p.x-drag.dx)/L.W,.12,.88);sc.y=clamp((p.y-drag.dy)/L.H,.15,.85);L.dirty=true});
+ ['pointerup','pointercancel'].forEach(ev=>L.cv.addEventListener(ev,()=>drag=null));
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const b=box(),S=shapes();
+  // visible view
+  for(const sh of S){if(!VIS[sh.m])continue;path(ctx,sh,b);ctx.fillStyle=VIS[sh.m];ctx.fill();ctx.strokeStyle=alpha(C.ink,.35);ctx.stroke()}
+  // fluoroscope
+  const r=scr();ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+  const glow='rgb(176,232,150)';ctx.fillStyle='#0e1a0e';ctx.fillRect(r.x,r.y,r.w,r.h);
+  const f=Math.pow(60/kv,2.2),fl=Math.min(1,kv/30);ctx.globalAlpha=fl;ctx.fillStyle=glow;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
+  for(const sh of S){const T=Math.exp(-MU[sh.m]*sh.t*f);path(ctx,sh,b);ctx.fillStyle=`rgba(14,26,14,${(1-T)*.97})`;ctx.fill()}
+  ctx.restore();
+  ctx.strokeStyle=C.ink;ctx.setLineDash([6,4]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);
+  text(ctx,`螢光屏 · ${kv} kV`,r.x+6,r.y-6,{size:11,col:C.mute,mono:1});
+  const msg={hand:'手：肉讓 X 光穿過，骨頭擋住它，所以屏上骨頭是暗的，戒指最黑。',purse:'錢包：皮革幾乎透明，硬幣和鑰匙清清楚楚。',pencil:'鉛筆：木頭透明，只看得到中間的筆芯和金屬箍。',razor:'角柄剃刀：牛角柄幾乎看不見，只剩鋼刀片和鉚釘。'}[obj];
+  if(kv<40)L.out(`管電壓太低，X 光太弱，連肉都穿不透，屏上一片暗。${obj==='hand'?'把電壓調高。':''}`);
+  else if(kv>100)L.out(`電壓很高，X 光穿透力強，連${obj==='hand'?'骨頭':'較薄的東西'}都開始變淡，對比變差。醫院會依部位挑合適的電壓。`);
+  else L.out(msg);
+ };
+};
+
+// ---------- CH10: spark transmitter & coherer receiver ----------
+function crackle(){const a=AC();if(!a)return;const n=a.sampleRate*.06,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()<.08?(Math.random()*2-1):0)*Math.exp(-i/n*2);const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=.35;s.connect(g).connect(a.destination);s.start()}
+REG.wireless=sec=>{const L=Lab(sec,{ratio:.56,min:300,label:'火花發報機發出電波，遠方的粉末檢波器收報機接收並記在紙帶上',hint:'按住電鍵發報。發報機和收報機的頻率要調到一樣，收報機才會動。'});if(!L)return;
+ let key=false,fT=3,fR=2.2,dist=300,night=false,big=false,coh=false,tap=0,waves=[],tape=[],lastSpark=0,offT=0;
+ const kb=L.add(L.btn('按住電鍵',()=>{}));kb.onclick=null;kb.setAttribute('aria-pressed',false);
+ const set=p=>{if(p===key)return;key=p;kb.setAttribute('aria-pressed',p);if(!p)offT=performance.now();L.dirty=true};
+ kb.addEventListener('pointerdown',e=>{e.preventDefault();set(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>kb.addEventListener(ev,()=>set(false)));
+ kb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true)}});kb.addEventListener('keyup',()=>set(false));
+ L.range('發報機頻率',1,5,.1,fT,v=>fT=v,v=>(v*100).toFixed(0)+' kHz');
+ L.range('收報機調諧',1,5,.1,fR,v=>fR=v,v=>(v*100).toFixed(0)+' kHz');
+ L.range('距離',50,3500,50,dist,v=>dist=v,v=>v+' km');
+ L.grp([[false,'白天'],[true,'夜晚']],night,k=>night=k,'時段');
+ L.grp([[false,'小功率'],[true,'大功率']],big,k=>big=k,'發報功率');
+ const kp=()=>({x:L.W*.1,y:L.H*.78});
+ L.cv.addEventListener('pointerdown',e=>{const p=L.ptr(e),q=kp();if(Math.hypot(p.x-q.x,p.y-q.y)<36){L.cv.setPointerCapture(e.pointerId);set(true);e.preventDefault()}});
+ ['pointerup','pointercancel'].forEach(ev=>L.cv.addEventListener(ev,()=>set(false)));
+ const strength=()=>{const res=1/(1+Math.pow((fT-fR)/.25,2));return res*(night?1:.4)*(big?5:1)*2000/dist};
+ L.step=dt=>{const now=performance.now();
+  if(key){if(now-lastSpark>70){lastSpark=now;waves.push(0);try{crackle()}catch(_){}}if(strength()>=1)coh=true}
+  if(!key&&coh&&now-offT>60){coh=false;tap=1;try{click()}catch(_){}}
+  tap=Math.max(0,tap-dt*6);
+  for(let i=waves.length-1;i>=0;i--){waves[i]+=dt*1.2;if(waves[i]>1.15)waves.splice(i,1)}
+  tape.push(coh?1:0);if(tape.length>600)tape.shift();
+  L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);
+  const tx=W*.16,ty=H*.38,rx=W*.8,ry=H*.38;const s=strength();
+  // sky band
+  ctx.fillStyle=alpha(night?C.cold:C.note,.08);ctx.fillRect(0,0,W,H*.12);text(ctx,night?'夜晚：高空電離層反射，傳得遠':'白天：陽光讓低空電離層吸收電波',W/2,H*.08,{align:'center',size:11,col:C.mute});
+  // waves
+  const maxR=Math.hypot(rx-tx,0);for(const w of waves){const rr=w*maxR;ctx.strokeStyle=C.cold;ctx.globalAlpha=Math.max(0,.6*(1-w))*(big?1:.7);ctx.lineWidth=big?2:1.2;ctx.beginPath();ctx.arc(tx,ty,rr,-Math.PI*.45,Math.PI*.45);ctx.stroke()}ctx.globalAlpha=1;ctx.lineWidth=1;
+  // transmitter: antenna, balls, coil box, key
+  ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(tx,ty-14);ctx.lineTo(tx,H*.14);ctx.stroke();
+  const br=6;for(const[dx,rr]of[[-20,5],[-8,br],[8,br],[20,5]]){ctx.fillStyle=C.card;ctx.beginPath();ctx.arc(tx+dx,ty,rr,0,7);ctx.fill();ctx.stroke()}
+  if(key&&performance.now()-lastSpark<50){ctx.strokeStyle=C.hot;ctx.lineWidth=2;for(const[a,b]of[[-15,-14],[-2,2],[14,15]]){ctx.beginPath();ctx.moveTo(tx+a,ty);ctx.lineTo(tx+(a+b)/2,ty-4);ctx.lineTo(tx+b,ty+3);ctx.stroke()}ctx.lineWidth=1}
+  text(ctx,'D 火花間隙',tx,ty+22,{align:'center',size:11,col:C.mute});
+  const cbx=tx-28,cby=H*.55;ctx.strokeStyle=C.ink;ctx.strokeRect(cbx,cby,56,24);text(ctx,'C 感應線圈',tx,cby+16,{align:'center',size:11,col:key?C.hot:C.mute});
+  ctx.beginPath();ctx.moveTo(tx-20,ty+5);ctx.lineTo(tx-20,cby);ctx.moveTo(tx+20,ty+5);ctx.lineTo(tx+20,cby);ctx.stroke();
+  const q=kp();ctx.strokeStyle=key?C.hot:C.ink;ctx.beginPath();ctx.moveTo(cbx+10,cby+24);ctx.lineTo(cbx+10,q.y);ctx.lineTo(q.x+24,q.y);ctx.stroke();
+  ctx.fillStyle=C.card;ctx.strokeStyle=C.ink;ctx.fillRect(q.x-26,q.y+6,52,8);ctx.strokeRect(q.x-26,q.y+6,52,8);ctx.save();ctx.translate(q.x-20,q.y+2);ctx.rotate(key?.0:-.18);ctx.fillStyle=key?C.hot:C.ink;ctx.fillRect(0,-3,44,5);ctx.beginPath();ctx.arc(40,-6,6,0,7);ctx.fill();ctx.restore();text(ctx,'K 電鍵（按這裡）',q.x,q.y+30,{align:'center',size:11,col:C.mute});
+  // receiver: resonator rods, coherer tube, tapper, morse
+  ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(rx-60,ry);ctx.lineTo(rx-22,ry);ctx.moveTo(rx+22,ry);ctx.lineTo(rx+60,ry);ctx.stroke();text(ctx,'V',rx-62,ry-8,{size:11,col:C.mute});text(ctx,'V1',rx+52,ry-8,{size:11,col:C.mute});
+  ctx.fillStyle=alpha(C.card,1);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(rx-22,ry-8,44,16,8);else ctx.rect(rx-22,ry-8,44,16);ctx.fill();ctx.stroke();
+  ctx.fillStyle=C.mute;for(let i=0;i<22;i++){const px=rx-8+((i*37)%16),py=ry-3+((i*13)%7);const cx=coh?rx-4+(i%8):px;ctx.fillRect(cx,py,1.6,1.6)}
+  text(ctx,'d 粉末檢波器',rx,ry+24,{align:'center',size:11,col:coh?C.hot:C.mute});
+  const hx=rx+26+tap*0,hy=ry-26+(tap>0?tap*14:0);ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(rx+40,ry-40);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(hx,hy,4,0,7);ctx.fill();text(ctx,'小錘',rx+44,ry-42,{size:11,col:C.mute});
+  ctx.strokeStyle=coh?C.hot:C.ink;ctx.beginPath();ctx.moveTo(rx-22,ry);ctx.lineTo(rx-30,ry+44);ctx.lineTo(rx-30,H*.6);ctx.moveTo(rx+22,ry);ctx.lineTo(rx+30,ry+44);ctx.lineTo(rx+30,H*.6);ctx.stroke();
+  ctx.strokeStyle=C.ink;ctx.strokeRect(rx-40,H*.6,80,22);text(ctx,'R 摩斯收報機',rx,H*.6+15,{align:'center',size:11,col:coh?C.hot:C.mute});
+  // tape
+  const tx0=W*.3,tx1=W*.95,tyy=H*.9;ctx.fillStyle=C.card;ctx.fillRect(tx0,tyy-9,tx1-tx0,18);ctx.strokeStyle=C.line;ctx.strokeRect(tx0,tyy-9,tx1-tx0,18);
+  ctx.strokeStyle=C.ink;ctx.lineWidth=3;const n=tape.length,pxPer=(tx1-tx0)/600;ctx.beginPath();for(let i=0;i<n;i++){if(tape[i]){const x=tx1-(n-i)*pxPer;ctx.moveTo(x,tyy);ctx.lineTo(x+pxPer+.3,tyy)}}ctx.stroke();ctx.lineWidth=1;
+  text(ctx,'紙帶',tx0-6,tyy+4,{align:'right',size:11,col:C.mute});
+  // distance label
+  text(ctx,`相距 ${dist} km`,(tx+rx)/2,ty-12,{align:'center',size:12,col:C.mute,mono:1});
+  const res=1/(1+Math.pow((fT-fR)/.25,2));
+  let msg;
+  if(res<.5)msg=`收報機沒有調到發報機的頻率（差 ${Math.round(Math.abs(fT-fR)*100)} kHz），電波過去了它也不共振，粉末不會黏起來。把兩個頻率調成一樣。`;
+  else if(s<1)msg=`頻率對了，可是 ${dist} km 太遠，${night?'':'白天電波被吸收得多，'}到達的電波太弱，粉末不會黏起來。${night?'':'試試夜晚，'}${big?'':'或加大功率。'}`;
+  else msg=key?'電波穿過玻璃管，金屬粉末黏在一起，電阻變小，電池的電流推動收報機，在紙帶上畫線。':'收得到。放開電鍵時，小錘「叮」地敲一下，把粉末震鬆，準備收下一個信號。點一下是點，按久一點是劃。';
+  L.out(msg);
+ };
+};
+
 // ---------- loop & visibility ----------
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const l of labs){if(!l.vis)continue;l.t+=dt;l.step&&l.step(dt);l.draw&&l.draw()}requestAnimationFrame(frame)}
