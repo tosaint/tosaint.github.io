@@ -728,6 +728,116 @@ REG.wireless=sec=>{const L=Lab(sec,{ratio:.56,min:300,label:'火花發報機發�
  };
 };
 
+// ---------- CH11: Heroult arc furnace ----------
+REG.eaf=sec=>{const L=Lab(sec,{ratio:.52,min:280,label:'埃魯電弧爐煉鋼的五個步驟',hint:'按「下一步」走完一爐鋼。時間加速：真正一爐三噸要八到十小時。'});if(!L)return;
+ const PH=[['charge','裝料'],['melt','通電熔化'],['refine','吹氣去雜質'],['deslag','傾倒爐渣'],['tap','出鋼']];
+ let ph=0,m=0,imp=1,tilt=0,pour=0,temp=25,elec=0,bub=[];
+ const nb=L.add(L.btn('下一步：通電熔化',()=>{if(ph<4){if(ph===1){m=1;temp=Math.max(temp,1600);elec=.15}ph++;}else{ph=0;m=0;imp=1;tilt=0;pour=0;temp=25}nb.textContent=ph<4?'下一步：'+PH[ph+1][1]:'重來一爐'}));
+ L.step=dt=>{const k=PH[ph][0];
+  if(k==='melt'){m=Math.min(1,m+dt/5);temp=Math.min(1650,temp+dt*360);elec+=(m<.6?-1:1)*dt*.2;elec=clamp(elec,-.6,.15)}
+  else if(k==='charge'){elec=clamp(elec+dt*.5,0,.2)}
+  if(k==='refine'){imp=Math.max(0,imp-dt/5);if(Math.random()<.5)bub.push({x:Math.random(),y:1})}
+  if(k==='deslag'){tilt=Math.max(-.32,tilt-dt*.25);pour=Math.min(1,pour+(tilt<-.25?dt/2.5:0))}
+  if(k==='tap'){tilt=Math.min(.42,tilt+dt*.35)}
+  if(k==='charge'){tilt=0}
+  for(let i=bub.length-1;i>=0;i--){bub[i].y-=dt*1.5;if(bub[i].y<0)bub.splice(i,1)}
+  L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const k=PH[ph][0];
+  const cx=W*.46,cy=H*.6,bw=Math.min(W*.42,H*.9),bh=bw*.42;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+  // shell
+  ctx.fillStyle=alpha(C.mute,.25);ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(-bw/2,-bh/2);ctx.lineTo(-bw/2+12,bh/2);ctx.lineTo(bw/2-12,bh/2);ctx.lineTo(bw/2,-bh/2);ctx.lineTo(bw/2-14,-bh/2);ctx.lineTo(bw/2-24,bh/2-14);ctx.lineTo(-bw/2+24,bh/2-14);ctx.lineTo(-bw/2+14,-bh/2);ctx.closePath();ctx.fill();ctx.stroke();
+  // spouts
+  ctx.beginPath();ctx.moveTo(-bw/2,-bh/2);ctx.lineTo(-bw/2-16,-bh/2-6);ctx.moveTo(bw/2,-bh/2);ctx.lineTo(bw/2+16,-bh/2-6);ctx.stroke();
+  const inner=(y)=>{const f=(y+bh/2)/(bh-14);return[-bw/2+14+10*f,bw/2-14-10*f]};
+  const bottom=bh/2-14;
+  // molten metal
+  const steelTop=bottom-(bh*.42)*m*(k==='tap'?Math.max(0,1-(tilt/.42)):1);
+  if(m>0){const[x0,x1]=inner(steelTop);ctx.fillStyle=temp>1400?'rgb(255,150,40)':'rgb(200,90,40)';ctx.beginPath();ctx.moveTo(x0,steelTop);ctx.lineTo(x1,steelTop);const[b0,b1]=inner(bottom);ctx.lineTo(b1,bottom);ctx.lineTo(b0,bottom);ctx.closePath();ctx.fill();
+   // slag layer
+   const sl=k==='deslag'||k==='tap'?Math.max(0,1-pour):1;if(sl>0&&k!=='tap'){const st=steelTop-10*sl;const[s0,s1]=inner(st);ctx.fillStyle=alpha(C.ink,.35+.4*(1-imp));ctx.fillRect(s0,st,s1-s0,10*sl)}
+   ctx.fillStyle='rgba(255,255,255,.7)';for(const b of bub){const[x0,x1]=inner(steelTop);ctx.beginPath();ctx.arc(x0+(x1-x0)*b.x,steelTop+(bottom-steelTop)*b.y,2.5,0,7);ctx.fill()}}
+  // scrap pieces
+  if(m<1){const n=14;for(let i=0;i<n;i++){if(i/n<m)continue;const x=-bw*.3+((i*53)%100)/100*bw*.6,y=bottom-8-((i*37)%5)*9-(1-m)*4;ctx.fillStyle=alpha(C.mute,.8);ctx.save();ctx.translate(x,y);ctx.rotate((i%5-2)*.3);ctx.fillRect(-11,-4,22,8);ctx.strokeRect(-11,-4,22,8);ctx.restore()}}
+  ctx.restore();
+  // electrodes (not tilting for simplicity; lifted when tilting)
+  const lift=Math.abs(tilt)>0.02?bh:0;const eTop=H*.04,eLen=cy-bh*.25-eTop+elec*bh-lift;
+  for(const dx of[-bw*.14,bw*.14]){ctx.fillStyle=alpha(C.ink,.75);ctx.fillRect(cx+dx-8,eTop,16,Math.max(10,eLen));
+   if(k==='melt'&&!lift){const ey=eTop+eLen;ctx.strokeStyle='rgb(255,240,180)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+dx,ey);for(let j=1;j<=4;j++)ctx.lineTo(cx+dx+(Math.random()-.5)*10,ey+j*5);ctx.stroke();ctx.lineWidth=1;ctx.fillStyle='rgba(255,230,150,.25)';ctx.beginPath();ctx.arc(cx+dx,ey+10,26,0,7);ctx.fill()}}
+  text(ctx,'碳電極',cx+bw*.14+14,eTop+14,{size:11,col:C.mute});
+  // ladle for tap / slag pot for deslag
+  if(k==='tap'){const lx=cx+bw*.62,ly=H*.84;ctx.strokeStyle=C.ink;ctx.strokeRect(lx-26,ly-30,52,30);const f=Math.max(0,(tilt-.25)/.17);ctx.fillStyle='rgb(255,150,40)';ctx.fillRect(lx-25,ly-1-28*f,50,28*f);if(tilt>.25){ctx.strokeStyle='rgb(255,150,40)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx+bw/2*Math.cos(tilt)+10,cy+bw/2*Math.sin(tilt)-bh*.4);ctx.lineTo(lx,ly-28*f-4);ctx.stroke();ctx.lineWidth=1}text(ctx,'盛鋼桶',lx,ly+14,{align:'center',size:11,col:C.mute})}
+  if(k==='deslag'){const lx=cx-bw*.62,ly=H*.84;ctx.strokeStyle=C.ink;ctx.strokeRect(lx-22,ly-24,44,24);ctx.fillStyle=alpha(C.ink,.6);ctx.fillRect(lx-21,ly-1-22*pour,42,22*pour);text(ctx,'渣桶',lx,ly+14,{align:'center',size:11,col:C.mute})}
+  // gauges
+  const gx=W*.86;text(ctx,`${Math.round(temp)} °C`,gx,H*.14,{align:'center',size:15,w:500,mono:1,col:temp>1400?C.hot:C.ink});text(ctx,'溫度',gx,H*.2,{align:'center',size:11,col:C.mute});
+  text(ctx,`S、P ${Math.round(imp*100)}%`,gx,H*.32,{align:'center',size:13,mono:1});text(ctx,'雜質（相對）',gx,H*.38,{align:'center',size:11,col:C.mute});
+  PH.forEach(([kk,l],i)=>text(ctx,`${i<ph?'✓':i===ph?'▶':'·'} ${l}`,10,18+i*17,{size:12,col:i===ph?C.ink:C.mute}));
+  const msg={charge:'把廢鋼、生鐵、鐵礦和石灰裝上爐床。',
+   melt:m<1?`兩根碳電極和爐料之間打出電弧：120 伏特、4,000 安培的交流電，溫度比任何燃料火焰都高。熔化中 ${Math.round(m*100)}%。`:'全部熔化了。石灰和矽酸鹽形成爐渣浮在上面，保護鋼水不被氧化。電極壓進爐渣裡，改靠熔池的電阻發熱。',
+   refine:imp>0?'吹進空氣，把硫和磷氧化，帶進爐渣。爐渣顏色越來越深。':'雜質大多進了爐渣，可以倒掉了。',
+   deslag:pour<1?'把爐子往一邊傾倒，倒出含雜質的爐渣。':'爐渣倒完了。實際上會加新石灰、重複幾次，再加入含碳合金調成分。',
+   tap:'往另一邊傾倒，把鋼水倒進盛鋼桶，送去澆鑄。今天的電弧爐用廢鋼為主，一爐鋼不到一小時。'}[k];
+  L.out(msg);
+ };
+};
+
+// ---------- CH11: aluminum electrolysis ----------
+REG.alu=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'霍爾–埃魯電解槽：電流與時間決定能煉出多少鋁',hint:'以法拉第定律計算，槽電壓以 4.2 伏特、電流效率以 95% 計。一個鋁罐約 15 公克。'});if(!L)return;
+ let I=300,hrs=24;
+ L.range('電流',10,500,10,I,v=>I=v,v=>v+' kA');
+ L.range('時間',1,24,1,hrs,v=>hrs=v,v=>v+' 小時');
+ const calc=()=>{const q=I*1e3*hrs*3600;const g=q*26.98/(3*96485)*.95;const kwh=I*hrs*4.2;return{kg:g/1000,kwh,cans:g/15,per:kwh/(g/1000)}};
+ L.step=()=>{L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const c=calc();
+  const x0=W*.06,x1=W*.56,y0=H*.22,y1=H*.88;
+  ctx.fillStyle=alpha(C.ink,.7);ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.fillStyle=C.card;ctx.fillRect(x0+8,y0+6,x1-x0-16,y1-y0-14);
+  const bathTop=y0+(y1-y0)*.28;ctx.fillStyle='rgba(255,170,60,.35)';ctx.fillRect(x0+8,bathTop,x1-x0-16,y1-8-bathTop);
+  const al=Math.min(.45,c.kg/4000*.45+.04);const alTop=y1-8-(y1-y0)*al;ctx.fillStyle='rgb(200,205,212)';ctx.fillRect(x0+8,alTop,x1-x0-16,y1-8-alTop);
+  text(ctx,'熔融鋁',(x0+x1)/2,y1-12,{align:'center',size:11,col:'#333'});text(ctx,'冰晶石＋氧化鋁（約 960 °C）',(x0+x1)/2,bathTop+16,{align:'center',size:11,col:C.mute});
+  const na=4;for(let i=0;i<na;i++){const ax=x0+20+(x1-x0-40)*(i+.5)/na;const aw=(x1-x0-40)/na*.7;ctx.fillStyle=alpha(C.ink,.8);ctx.fillRect(ax-aw/2,H*.06,aw,bathTop+(y1-y0)*.22-H*.06);
+   ctx.fillStyle='rgba(255,255,255,.6)';for(let j=0;j<3;j++){const t=(L.t*.8+i*.3+j*.33)%1;ctx.beginPath();ctx.arc(ax-aw/2-4+((i+j)%2)*(aw+8),bathTop+(y1-y0)*.2-t*(y1-y0)*.18,2.5,0,7);ctx.fill()}}
+  text(ctx,'碳陽極（＋）',x1+6,H*.1,{size:11,col:C.mute});text(ctx,'碳襯槽底是陰極（－）',x1+6,y1,{size:11,col:C.mute});
+  const rx=W*.62;const row=(l,v,y,big)=>{text(ctx,l,rx,y,{size:12,col:C.mute});text(ctx,v,rx,y+20,{size:big?18:14,w:500,mono:1})};
+  row('煉出的鋁',c.kg>=1000?(c.kg/1000).toFixed(2)+' 噸':Math.round(c.kg)+' kg',H*.12,1);
+  row('相當於鋁罐',Math.round(c.cans).toLocaleString()+' 個',H*.34);
+  row('用電',Math.round(c.kwh).toLocaleString()+' 度',H*.56);
+  row('回收同樣多的鋁罐只要',Math.round(c.kwh*.05).toLocaleString()+' 度',H*.78);
+  L.out(`${I} kA 的電流跑 ${hrs} 小時，煉出約 ${c.kg>=1000?(c.kg/1000).toFixed(2)+' 噸':Math.round(c.kg)+' 公斤'}鋁，每公斤要 ${c.per.toFixed(1)} 度電。鋁離子帶 3 個正電荷，所以同樣的電量，煉出的鋁比鍍出的銅少。`);
+ };
+};
+
+// ---------- CH12: steam vs electric, headway ----------
+REG.traction=sec=>{const L=Lab(sec,{ratio:.5,min:280,label:'蒸汽機車與電聯車的加速、站間行車時間與班距比較',hint:'假設最高速 60 km/h、每站停 30 秒、每列車載 1,000 人。加速度：蒸汽列車 0.25 m/s²，電聯車 1.0 m/s²。'});if(!L)return;
+ let type='emu',gap=1.5,head=3;
+ L.grp([['steam','蒸汽機車'],['emu','電聯車']],type,k=>{type=k},'列車');
+ L.range('站距',.5,5,.1,gap,v=>gap=v,v=>v.toFixed(1)+' km');
+ L.range('班距',1,10,.5,head,v=>head=v,v=>v+' 分');
+ const A={steam:[.25,.3],emu:[1,1]},VM=60/3.6;
+ function seg(t,d){const[a,b]=A[t];const ta=VM/a,tb=VM/b,da=VM*ta/2,db=VM*tb/2;if(da+db>=d){const v=Math.sqrt(2*d*a*b/(a+b));return{T:v/a+v/b,prof:[[0,0],[v/a,v],[v/a+v/b,0]]}}const tc=(d-da-db)/VM;return{T:ta+tc+tb,prof:[[0,0],[ta,VM],[ta+tc,VM],[ta+tc+tb,0]]}}
+ const minHead=t=>{const[a,b]=A[t];return (VM/b+30+VM/a)/60+.4}; // braking + dwell + clearing, plus margin (min)
+ L.step=()=>{L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const d=gap*1000;
+  const S=seg('steam',d),E=seg('emu',d);const Tmax=Math.max(S.T,E.T);
+  const gx=48,gy=16,gw=W*.55-gx,gh=H*.62;ctx.strokeStyle=C.line;ctx.strokeRect(gx,gy,gw,gh);
+  text(ctx,'速度',gx-6,gy+10,{align:'right',size:11,col:C.mute});text(ctx,'時間',gx+gw,gy+gh+14,{align:'right',size:11,col:C.mute});text(ctx,'60',gx-6,gy+gh*.1+4,{align:'right',size:10,col:C.mute,mono:1});
+  const plot=(s,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();s.prof.forEach(([t,v],i)=>{const x=gx+t/Tmax*gw,y=gy+gh-v/VM*gh*.9;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.lineWidth=1};
+  plot(S,type==='steam'?C.hot:alpha(C.mute,.6),type==='steam'?2.5:1.2);plot(E,type==='emu'?C.hot:alpha(C.mute,.6),type==='emu'?2.5:1.2);
+  text(ctx,`蒸汽 ${Math.round(S.T)} 秒`,gx+S.T/Tmax*gw-4,gy+gh-6,{align:'right',size:11,col:type==='steam'?C.hot:C.mute});text(ctx,`電聯車 ${Math.round(E.T)} 秒`,gx+E.T/Tmax*gw-4,gy+gh-22,{align:'right',size:11,col:type==='emu'?C.hot:C.mute});
+  text(ctx,`一個站間 ${gap.toFixed(1)} km`,gx+8,gy+14,{size:11,col:C.mute});
+  // line with trains
+  const ly=H*.86,lx0=20,lx1=W-20;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(lx0,ly);ctx.lineTo(lx1,ly);ctx.stroke();
+  const ns=Math.max(2,Math.min(12,Math.round(10/gap)+1));for(let i=0;i<ns;i++){const x=lx0+(lx1-lx0)*i/(ns-1);ctx.fillStyle=C.card;ctx.beginPath();ctx.arc(x,ly,4,0,7);ctx.fill();ctx.stroke()}
+  const cur=type==='steam'?S:E,cycle=cur.T+30,runT=cycle*(ns-1),hs=head*60,speedUp=60;
+  for(let k=0;k<12;k++){let t=(L.t*speedUp-k*hs);if(t<0)continue;t%=runT+hs*12;if(t>runT)continue;const si=Math.floor(t/cycle),tt=t-si*cycle;let f=0;if(tt<cur.T){const p=cur.prof;let dist=0;for(let j=1;j<p.length;j++){const[t0,v0]=p[j-1],[t1,v1]=p[j];if(tt<=t0)break;const te=Math.min(tt,t1),vt=v0+(v1-v0)*(te-t0)/(t1-t0||1);dist+=(v0+vt)/2*(te-t0)}f=dist/d}else f=1;const x=lx0+(lx1-lx0)*(si+Math.min(1,f))/(ns-1);ctx.fillStyle=type==='steam'?C.ink:C.hot;ctx.fillRect(x-9,ly-12,18,8)}
+  text(ctx,'10 km 路線（動畫加速 60 倍）',lx0,ly+18,{size:11,col:C.mute});
+  // stats
+  const rx=W*.6;const trip=((ns-1)*(cur.T+30))/60,avg=10/(trip/60),mh=minHead(type),ok=head>=mh,tph=60/head;
+  const row=(l,v,y)=>{text(ctx,l,rx,y,{size:12,col:C.mute});text(ctx,v,rx,y+19,{size:15,w:500,mono:1})};
+  row('跑完 10 km',trip.toFixed(1)+' 分',H*.08);row('平均速度',avg.toFixed(0)+' km/h',H*.27);row('每小時運量',ok?Math.round(tph*1000).toLocaleString()+' 人':'班距太短',H*.46);
+  L.out(ok?`${type==='steam'?'蒸汽列車':'電聯車'}跑完 10 公里、停 ${ns-2} 站要 ${trip.toFixed(1)} 分鐘。班距 ${head} 分鐘，每小時 ${tph.toFixed(1)} 班。${type==='steam'?'站距越短，蒸汽車慢慢加速的時間就越吃虧。':'電聯車加速、煞車都快，站距短也不怕，這就是書中說波士頓班距能從三分鐘縮到兩分鐘的道理。'}`:`班距 ${head} 分鐘太短了：${type==='steam'?'蒸汽列車':'電聯車'}進站煞車、停站、再加速離站，前後至少要隔 ${mh.toFixed(1)} 分鐘才安全。${type==='steam'?'換成電聯車試試。':''}`);
+ };
+};
+
 // ---------- loop & visibility ----------
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const l of labs){if(!l.vis)continue;l.t+=dt;l.step&&l.step(dt);l.draw&&l.draw()}requestAnimationFrame(frame)}
