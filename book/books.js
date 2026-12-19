@@ -27,7 +27,7 @@ window.SHELF = [
     slug: "how-it-works",
     zh: "運作原理", en: "How It Works",
     author: "Archibald Williams", year: "20 世紀初",
-    done: 1, total: 20, unit: "章", status: "sample",
+    done: 4, total: 20, unit: "章", status: "progress",
     cover: "img/i01.jpg", art: "line",
     blurb: "蒸汽機、電報、照相機、鐘錶背後的原理，逐段中英對照，原書示意圖放回原位。"
   },
