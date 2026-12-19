@@ -469,6 +469,92 @@ REG.phone=sec=>{const L=Lab(sec,{ratio:.52,min:300,label:'貝爾電話與碳粒�
   L.out(`對方聽到的音量約是你說話的 ${Math.round(r/Math.max(vol,.01)*100)}%。${type==='bell'?'貝爾電話靠聲音本身發電，電流很弱，線路一長就聽不清楚。':'碳粒送話器只負責「控制」電池的電流，聲音強得多，可以傳得更遠。'}`)};
 };
 
+// ---------- LAB: filament temperature & glow ----------
+REG.glow=sec=>{const L=Lab(sec,{ratio:.48,min:280,label:'燈絲溫度、發光顏色與發光效率的模擬',hint:'溫度越高，看得見的光所占比例越高；但超過熔點，燈絲就燒斷了。'});if(!L)return;
+ const MAT={pt:['鉑',1768],c:['碳',3550],w:['鎢',3422]};let mat='c',T=1800;
+ L.grp(Object.entries(MAT).map(([k,v])=>[k,v[0]+'絲']),mat,k=>mat=k,'燈絲材料');
+ const r=L.range('溫度',400,3600,50,T,v=>T=v,v=>v+' °C');
+ const planck=(lam,K)=>Math.pow(lam,-5)/(Math.exp(0.014388/(lam*K))-1);
+ const visFrac=K=>{let tot=0,vis=0;for(let l=1e-7;l<4e-5;l*=1.01){const b=planck(l,K)*l*.01;tot+=b;if(l>=3.8e-7&&l<=7.5e-7)vis+=b}return vis/tot};
+ const col=K=>{const t=K/100;let r,g,b;if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04}else{r=329.7*Math.pow(t-60,-.1332);g=288.12*Math.pow(t-60,-.0755);b=255}return[r,g,b].map(x=>clamp(x,0,255)|0)};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const K=T+273,melt=T>MAT[mat][1],vf=visFrac(K),pw=Math.pow(K/2073,4);const lum=clamp(vf*pw/(visFrac(2873)*Math.pow(2873/2073,4)),0,1.4);
+  const cx=W*.3,cy=H*.48,br=Math.min(H*.36,W*.2);
+  const[rr,gg,bb]=col(K);const glowA=melt?0:clamp(Math.pow(lum,.5),0,1);
+  if(glowA>.02){const g=ctx.createRadialGradient(cx,cy,4,cx,cy,br*1.4);g.addColorStop(0,`rgba(${rr},${gg},${bb},${.85*glowA})`);g.addColorStop(1,`rgba(${rr},${gg},${bb},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,br*1.4,0,7);ctx.fill()}
+  ctx.strokeStyle=C.ink;ctx.beginPath();ctx.arc(cx,cy-br*.1,br*.8,Math.PI*.7,Math.PI*2.3);ctx.lineTo(cx+br*.3,cy+br*.95);ctx.lineTo(cx-br*.3,cy+br*.95);ctx.closePath();ctx.stroke();
+  ctx.strokeRect(cx-br*.32,cy+br*.95,br*.64,br*.3);
+  ctx.lineWidth=2.5;ctx.strokeStyle=melt?C.mute:(T<550?C.ink:`rgb(${rr},${gg},${bb})`);ctx.beginPath();ctx.moveTo(cx-br*.2,cy+br*.9);ctx.lineTo(cx-br*.2,cy);if(!melt){ctx.quadraticCurveTo(cx,cy-br*.6,cx+br*.2,cy)}else{ctx.lineTo(cx-br*.05,cy-br*.25);ctx.moveTo(cx+br*.05,cy-br*.25);ctx.lineTo(cx+br*.2,cy)}ctx.lineTo(cx+br*.2,cy+br*.9);ctx.stroke();ctx.lineWidth=1;
+  // bars
+  const bx=W*.58,bw=W*.36;const bar=(y,lab,v,txt,c)=>{text(ctx,lab,bx,y-6,{size:12,col:C.mute});ctx.strokeStyle=C.line;ctx.strokeRect(bx,y,bw,12);ctx.fillStyle=c;ctx.fillRect(bx,y,bw*clamp(v,0,1),12);text(ctx,txt,bx+bw,y-6,{size:12,mono:1,align:'right'})};
+  bar(H*.2,'看得見的光占全部輻射',vf/0.45,(vf*100).toFixed(1)+'%',C.hot);
+  bar(H*.4,'亮度（相對）',lum/1.4,melt?'0':lum.toFixed(2),'#f2c14e');
+  // melting scale
+  const sy=H*.7;ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(bx,sy);ctx.lineTo(bx+bw,sy);ctx.stroke();const X=t=>bx+bw*(t-400)/3200;
+  for(const[k,[n,m]]of Object.entries(MAT)){ctx.strokeStyle=C.mute;ctx.beginPath();ctx.moveTo(X(m),sy-6);ctx.lineTo(X(m),sy+6);ctx.stroke();text(ctx,n,X(m),sy+20,{size:11,align:'center',col:k===mat?C.ink:C.mute})}
+  ctx.fillStyle=C.hot;ctx.beginPath();ctx.moveTo(X(T),sy-8);ctx.lineTo(X(T)-5,sy-16);ctx.lineTo(X(T)+5,sy-16);ctx.closePath();ctx.fill();text(ctx,'熔點（°C）',bx,sy+36,{size:11,col:C.mute});
+  let m;if(melt)m=`${MAT[mat][0]}的熔點約 ${MAT[mat][1]} °C，燈絲燒斷了。`;else if(T<550)m='還不到 550 °C，看不到光，只有紅外線的熱。';else m=`${T} °C 時，看得見的光只占全部輻射的 ${(vf*100).toFixed(1)}%，其餘都是熱。溫度越高，比例越高，所以作者說燈絲要盡量燒熱。${mat==='pt'?'但鉑太早熔化。':mat==='w'?'鎢的熔點高，後來取代了碳絲。':''}`;L.out(m)};
+};
+
+// ---------- LAB: series vs parallel lamps ----------
+REG.lamps=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'串聯與並聯電燈的比較，可點燈泡讓燈絲燒斷',hint:'點一下燈泡，讓它的燈絲燒斷；再點一次換新燈泡。'});if(!L)return;
+ let par=true;const broken=[false,false,false,false];const n=4;
+ L.grp([[false,'串聯（像一串珠子）'],[true,'並聯（像梯子的橫檔）']],par,k=>par=k,'接法');
+ L.add(L.btn('全部換新',()=>broken.fill(false)));
+ const pos=()=>{const W=L.W,H=L.H;return broken.map((_,i)=>par?[W*.3+i*W*.17,H*.5]:[W*.22+i*W*.19,H*.28])};
+ L.cv.addEventListener('pointerdown',e=>{const p=L.ptr(e);pos().forEach(([x,y],i)=>{if(Math.hypot(p.x-x,p.y-y)<22){broken[i]=!broken[i];if(broken[i])try{click()}catch(_){}L.dirty=true}})});
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const P=pos();const any=broken.some(b=>b),on=par?broken.map(b=>!b):broken.map(()=>!any);const bright=par?1:1/(n*n);
+  ctx.strokeStyle=C.ink;const sx=W*.08;
+  if(par){const top=H*.22,bot=H*.78;ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(W*.86,top);ctx.moveTo(sx,bot);ctx.lineTo(W*.86,bot);ctx.moveTo(sx,top);ctx.lineTo(sx,H*.44);ctx.moveTo(sx,H*.56);ctx.lineTo(sx,bot);ctx.stroke();P.forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,y-14);ctx.moveTo(x,y+14);ctx.lineTo(x,bot);ctx.stroke()})}
+  else{const y=P[0][1],bot=H*.78;ctx.beginPath();ctx.moveTo(sx,H*.44);ctx.lineTo(sx,y);P.forEach(([x],i)=>{ctx.lineTo(x-14,y);ctx.moveTo(x+14,y)});ctx.lineTo(W*.9,y);ctx.lineTo(W*.9,bot);ctx.lineTo(sx,bot);ctx.lineTo(sx,H*.56);ctx.stroke()}
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-10,H*.44);ctx.lineTo(sx+10,H*.44);ctx.moveTo(sx-5,H*.56);ctx.lineTo(sx+5,H*.56);ctx.stroke();ctx.lineWidth=1;text(ctx,'110 V',sx+14,H*.52,{size:12,mono:1});
+  P.forEach(([x,y],i)=>{const b=on[i]?bright:0;ctx.fillStyle=`rgba(242,193,78,${.08+.92*Math.sqrt(b)})`;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();ctx.strokeStyle=C.ink;ctx.stroke();if(b>.1){ctx.save();ctx.shadowColor='#f2c14e';ctx.shadowBlur=22*b;ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();ctx.restore()}
+   ctx.strokeStyle=broken[i]?C.mute:C.ink;ctx.beginPath();if(broken[i]){ctx.moveTo(x-7,y+6);ctx.lineTo(x-3,y-4);ctx.moveTo(x+3,y-4);ctx.lineTo(x+7,y+6)}else{ctx.moveTo(x-7,y+6);ctx.quadraticCurveTo(x,y-14,x+7,y+6)}ctx.stroke();if(broken[i])text(ctx,'燒斷',x,y+30,{align:'center',size:11,col:C.hot})});
+  let m;if(par)m=`並聯：每盞燈都直接接 110 V，一樣亮。${any?'燒斷的那盞熄了，其他照樣亮，所以家裡的燈和插座都用並聯。':'點一盞燈讓它燒斷看看。'}`;
+  else m=any?'串聯：只要一盞燒斷，電路就斷了，全部熄滅。老式聖誕燈串就有這個毛病。':`串聯：110 V 由 4 盞燈分，每盞只分到 27.5 V，亮度只剩並聯的 1/16。`;L.out(m)};
+};
+
+// ---------- LAB: power transmission voltage ----------
+REG.power=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'不同電壓輸電時線路損耗的比較',hint:'假設要把 100 kW 送到遠方的小鎮，線路每公里電阻 0.2 Ω（來回合計）。'});if(!L)return;
+ let V=2000,km=20,flow=0;
+ L.grp([[110,'110 V'],[2000,'2,000 V'],[20000,'2 萬 V'],[161000,'16.1 萬 V'],[345000,'34.5 萬 V']],V,k=>V=k,'輸電電壓');
+ L.range('距離',1,200,1,km,v=>km=v,v=>v+' 公里');
+ const calc=()=>{const P=1e5,R=.2*km,I=P/V,loss=I*I*R;return{P,R,I,loss,eff:P/(P+loss)}};
+ L.step=dt=>{flow+=dt;L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const c=calc();const hot=clamp(c.loss/c.P,0,1);
+  const y=H*.42,x0=W*.14,x1=W*.86;
+  ctx.strokeStyle=C.ink;ctx.strokeRect(W*.02,y-26,W*.1,52);text(ctx,'發電廠',W*.07,y+44,{align:'center',size:11,col:C.mute});
+  for(const[x,lab]of[[x0+12,'升壓'],[x1-12,'降壓']]){ctx.beginPath();ctx.arc(x-5,y,9,0,7);ctx.arc(x+5,y,9,0,7);ctx.stroke();text(ctx,lab,x,y+28,{align:'center',size:10,col:C.mute})}
+  ctx.lineWidth=3;ctx.strokeStyle=`rgb(${Math.round(80+175*hot)},${Math.round(80-40*hot)},${Math.round(80-40*hot)})`;ctx.beginPath();ctx.moveTo(x0+24,y-6);ctx.lineTo(x1-24,y-6);ctx.moveTo(x0+24,y+6);ctx.lineTo(x1-24,y+6);ctx.stroke();ctx.lineWidth=1;
+  if(hot>.05){ctx.save();ctx.shadowColor='rgba(255,80,40,.9)';ctx.shadowBlur=18*hot;ctx.strokeStyle='rgba(255,90,40,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0+24,y-6);ctx.lineTo(x1-24,y-6);ctx.stroke();ctx.restore()}
+  text(ctx,`${V.toLocaleString()} V · ${km} km · 電流 ${c.I<10?c.I.toFixed(2):Math.round(c.I)} A`,W/2,y-18,{align:'center',size:12,mono:1});
+  // houses
+  const lit=c.eff;for(let k=0;k<4;k++){const hx=W*.9+((k%2)*W*.05)-W*.025,hy=y-20+Math.floor(k/2)*30;ctx.strokeStyle=C.ink;ctx.strokeRect(hx-9,hy,18,14);ctx.beginPath();ctx.moveTo(hx-11,hy);ctx.lineTo(hx,hy-9);ctx.lineTo(hx+11,hy);ctx.stroke();ctx.fillStyle=`rgba(242,193,78,${lit})`;ctx.fillRect(hx-4,hy+4,8,6)}
+  // bars
+  const bx=W*.14,bw=W*.72,by=H*.72;ctx.strokeStyle=C.line;ctx.strokeRect(bx,by,bw,16);ctx.fillStyle=C.ok;ctx.fillRect(bx,by,bw*c.eff,16);ctx.fillStyle=C.hot;ctx.fillRect(bx+bw*c.eff,by,bw*(1-c.eff),16);
+  text(ctx,`送到小鎮 ${(c.eff*100).toFixed(c.eff>.999?2:1)}%`,bx,by+32,{size:12,col:C.ok});text(ctx,`線路上變成熱 ${((1-c.eff)*100).toFixed(1)}%`,bx+bw,by+32,{size:12,col:C.hot,align:'right'});
+  L.out(c.loss>c.P?`用 ${V} V 送 100 kW 要 ${Math.round(c.I)} A 的大電流，導線上的損耗比送到的電還多，根本送不過去。`:`電壓 ${V.toLocaleString()} V 時電流 ${c.I<10?c.I.toFixed(2):Math.round(c.I)} A，線路損耗 ${(c.loss/1000).toFixed(c.loss<1000?3:1)} kW。電壓提高 10 倍，電流變 1/10，損耗變 1/100，所以要用變壓器升到高壓再送。`)};
+};
+
+// ---------- LAB: hydro power calculator ----------
+REG.hydro=sec=>{const L=Lab(sec,{ratio:.46,min:260,label:'依流量與落差計算水力發電功率',hint:'功率＝水的密度 × 重力加速度 × 流量 × 落差 × 效率（以 85% 計）。'});if(!L)return;
+ let Q=8495,h=84,ang=0;const drops=[];
+ const qs=L.range('流量',1,10000,1,Q,v=>Q=v,v=>v.toLocaleString()+' m³/s');
+ const hs=L.range('落差',1,200,1,h,v=>h=v,v=>v+' m');
+ const preset=(q,hh)=>{Q=q;h=hh;qs.value=q;hs.value=hh;qs.dispatchEvent(new Event('input'));hs.dispatchEvent(new Event('input'))};
+ L.add(L.btn('原書的尼加拉',()=>preset(8495,84)));L.add(L.btn('一條小溪',()=>preset(5,20)));
+ const Pw=()=>1000*9.81*Q*h*.85;
+ L.step=dt=>{const P=Pw();ang+=dt*clamp(Math.cbrt(P/1e6),.2,6);if(Math.random()<dt*clamp(Q/200,1,40))drops.push({x:Math.random(),y:0,v:0});for(const d of drops){d.v+=9.8*dt*.6;d.y+=d.v*dt*.12}for(let i=drops.length-1;i>=0;i--)if(drops[i].y>1)drops.splice(i,1);L.dirty=true};
+ L.draw=()=>{if(!L.dirty)return;L.dirty=false;const{ctx,W,H}=L;ctx.clearRect(0,0,W,H);const P=Pw();
+  const cx=W*.08,cw=W*.2,top=H*.12,fall=clamp(h/200,.1,1)*H*.62;ctx.fillStyle=alpha(C.cold,.35);ctx.fillRect(0,top,cx+cw*.3,8+clamp(Q/10000,0,1)*16);ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(cx+cw*.3,top+24);ctx.lineTo(cx+cw*.3,top+fall);ctx.lineTo(W*.42,top+fall);ctx.stroke();
+  ctx.fillStyle=alpha(C.cold,.6);for(const d of drops){ctx.beginPath();ctx.arc(cx+cw*.3+4+d.x*clamp(Q/10000*30,4,30),top+16+d.y*fall,1.8,0,7);ctx.fill()}
+  ctx.setLineDash([3,3]);ctx.strokeStyle=C.mute;ctx.beginPath();ctx.moveTo(cx+cw*.3-14,top+8);ctx.lineTo(cx+cw*.3-14,top+fall);ctx.stroke();ctx.setLineDash([]);text(ctx,`${h} m`,cx+cw*.3-18,top+fall/2,{size:11,col:C.mute,align:'right'});
+  const tx=cx+cw*.3+40,ty=top+fall-20,tr=16;ctx.strokeStyle=C.ink;ctx.beginPath();ctx.arc(tx,ty,tr,0,7);ctx.stroke();for(let k=0;k<6;k++){const a=ang+k*Math.PI/3;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(a)*tr,ty+Math.sin(a)*tr);ctx.stroke()}text(ctx,'渦輪機',tx,ty+tr+14,{align:'center',size:11,col:C.mute});
+  const fmt=w=>w>=1e9?(w/1e9).toFixed(2)+' GW':w>=1e6?(w/1e6).toFixed(1)+' MW':w>=1e3?(w/1e3).toFixed(1)+' kW':Math.round(w)+' W';
+  const bx=W*.5;text(ctx,fmt(P),bx,H*.3,{size:26,mono:1,w:500});text(ctx,'發電功率',bx,H*.3+18,{size:11,col:C.mute});
+  text(ctx,`${Math.round(P/746).toLocaleString()} 馬力`,bx,H*.52,{size:16,mono:1});text(ctx,`約 ${Math.round(P/400).toLocaleString()} 戶家庭的平均用電`,bx,H*.52+20,{size:12,col:C.mute});text(ctx,'（每戶以平均 0.4 kW 估算）',bx,H*.52+36,{size:10,col:C.mute});
+  L.out(`每秒 ${Q.toLocaleString()} 立方公尺的水落下 ${h} 公尺，扣掉損耗大約是 ${fmt(P)}。${Q>8000&&Q<9000&&h>78&&h<90?'原書說尼加拉約有九百萬馬力，扣掉渦輪機損耗約七百萬馬力，和這裡算的差不多。':'流量和落差任何一個加倍，功率就加倍。'}`)};
+};
+
 // ---------- loop & visibility ----------
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const l of labs){if(!l.vis)continue;l.t+=dt;l.step&&l.step(dt);l.draw&&l.draw()}requestAnimationFrame(frame)}
